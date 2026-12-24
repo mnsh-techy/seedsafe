@@ -4,265 +4,721 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SeedSafe</title>
-<meta name="claude:search" content="Product website for SeedSafe, an ESP32 based seed warehouse monitor, with a live demo dashboard. Visitors read about the problem, features and hardware, then watch simulated temperature, humidity, leak and door readings update every two seconds, trigger heat, humidity, leak and door scenarios, and acknowledge alerts. Dark soil and wheat gold styling with an illustrated warehouse.">
+<meta name="claude:search" content="SeedSafe, a formal portal style multi page web app for an ESP32 seed warehouse monitor. Pages for a live dashboard, alerts with filters, trends with a forecast and an overall trend report, live outside weather with a 7 day forecast, session reports with CSV and print, and hardware. Switches between English, Kannada and Hindi. Navy and saffron portal styling with a utility bar, notices ticker, breadcrumbs and simulated sensor data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf6ea,#14120d);--ink:light-dark(#1c1a12,#f4eedc);--soft:light-dark(#5d5847,#b9b19a);--card:light-dark(#ffffff,#1f1c15);--line:light-dark(#e4dcc4,#3a3526);--soil:#1d1a12;--gold:#e8b931;--leaf:#2f7d4f;--warn:#e08a00;--crit:#d6332a}
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f7,#0f1621);--ink:light-dark(#1b1f24,#e8edf3);--soft:light-dark(#4f5b67,#a9b6c4);--card:light-dark(#ffffff,#16202d);--tint:light-dark(#eef2f7,#1c2836);--line:light-dark(#cfd8e3,#2c3a4b);--hd:light-dark(#0b3a6e,#9cc3f0);--navy:#0b3a6e;--navy2:#072a52;--soil:#0b3a6e;--soil2:#123f78;--gold:#f08a24;--leaf:#1e7b3c;--warn:#d97706;--crit:#c62828;--blue:light-dark(#1f5fa8,#7fb2ef);--f:"Noto Sans","Noto Sans Kannada","Noto Sans Devanagari",Arial,sans-serif;--h:"Noto Sans","Noto Sans Kannada","Noto Sans Devanagari",Arial,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0 0 .5em}
-h2{font-size:clamp(28px,4vw,42px)}
-.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:auto}
-button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
+h1,h2,h3{font-family:var(--h);line-height:1.15;margin:0 0 .4em}
+h2{font-size:clamp(22px,2.6vw,30px);font-weight:700}
+a{color:inherit}
+button,select{font:600 15px var(--f);min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+button:hover{border-color:var(--gold)}button:active{transform:scale(.97)}
+select{font-weight:400;font-size:16px;padding:0 12px}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+.sim{font-size:13px;color:var(--soft)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;transition:transform .25s,box-shadow .25s,border-color .25s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(40,30,0,.45)}
+.card h3{font-size:19px}
+.page{display:none}.page.on{display:block;animation:up .5s ease both}
+.page.on .card{animation:up .55s ease both}
+.page.on .card:nth-child(2){animation-delay:.05s}.page.on .card:nth-child(3){animation-delay:.1s}.page.on .card:nth-child(4){animation-delay:.15s}.page.on .card:nth-child(5){animation-delay:.2s}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(214,51,42,.55)}100%{box-shadow:0 0 0 16px rgba(214,51,42,0)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes ring{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.ph{background:var(--soil);color:#f4eedc;background-image:radial-gradient(circle at 85% 20%,rgba(232,185,49,.18),transparent 45%),radial-gradient(circle at 10% 90%,rgba(47,125,79,.25),transparent 40%)}
+.ph h2{color:#fff;margin:0}.ph p{color:#cfc6ad;margin:.3em 0 0}
+.ph .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-weight:700;color:#fff;background:var(--leaf)}
+.badge.warn{background:var(--warn)}.badge.crit{background:var(--crit);animation:pulse 1.4s infinite}
+.badge i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+.g{display:grid;gap:16px}
+.g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+@media(max-width:880px){.g2{grid-template-columns:1fr}}
+.k small,.st small{color:var(--soft);font-weight:600}
+.k b,.st b{display:block;font:700 32px var(--h);line-height:1.15}
+.k.warn{border-color:var(--warn)}.k.crit{border-color:var(--crit)}
+.st{border-radius:14px;padding:14px;background:var(--tint)}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;background:var(--leaf)}
+.chip.warn{background:var(--warn)}.chip.crit{background:var(--crit)}
+.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--soft)}.leg i{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:6px;border-radius:2px}
+svg.ch{width:100%;display:block}
+svg.ch path.ln{stroke-dasharray:1;animation:draw 1.2s ease}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{justify-content:space-between}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--soft)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{nav,footer,.page:not(#p-reports),.noprint,.ph{display:none!important}#p-reports{display:block!important}body{background:#fff}}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
 <style>
-nav{position:sticky;top:0;z-index:5;background:var(--soil);color:#f4eedc;display:flex;gap:20px;align-items:center;padding:12px max(5vw,16px);flex-wrap:wrap}
-nav b{font:700 22px "Space Grotesk",sans-serif;color:var(--gold);margin-right:auto}
-nav a{color:#f4eedc;text-decoration:none;font-weight:600}
-nav a.cta{background:var(--gold);color:#1d1a12;padding:8px 16px;border-radius:10px}
+.util{background:var(--navy2);color:#dfe8f3;font-size:13px}
+.util .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:flex-end;padding:4px max(5vw,16px);max-width:none}
+.util a{color:#dfe8f3;margin-right:auto}
+@media(max-width:600px){.util a{position:absolute;left:-999px}.util a:focus{position:static}.util .wrap{justify-content:flex-start}}
+.util button{min-height:30px;padding:0 9px;background:transparent;color:#fff;border:1px solid #4d6f99;font-size:13px;border-radius:3px}
+.util select{min-height:32px;font-size:14px;padding:0 8px;background:#fff;color:#1b1f24;border-radius:3px;border:1px solid #4d6f99}
+.brand{background:var(--card);border-bottom:3px solid var(--gold)}
+.brand .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:14px max(5vw,16px);max-width:none}
+.brand .lg{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}
+.brand .lg b{display:block;font-size:28px;color:var(--hd);line-height:1.1}
+.brand .lg small{display:block;color:var(--soft);font-size:15px}
+.brand .seal{width:56px;height:56px;border-radius:50%;border:2px solid var(--navy);display:grid;place-items:center;background:var(--tint);flex:none}
+.brand .stat{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+nav{position:sticky;top:0;z-index:10;background:var(--navy);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+nav .tabs{display:flex;overflow-x:auto;padding:0 max(5vw,16px);scrollbar-width:none}
+nav .tabs a{flex:none;display:flex;align-items:center;gap:7px;padding:12px 16px;color:#fff;text-decoration:none;font-weight:600;font-size:15px;border-right:1px solid rgba(255,255,255,.14)}
+nav .tabs a:first-child{border-left:1px solid rgba(255,255,255,.14)}
+nav .tabs a:hover{background:var(--navy2)}
+nav .tabs a.on{background:var(--gold);color:#1b1f24}
+nav .tabs a em{font-style:normal;background:var(--crit);color:#fff;border-radius:3px;padding:0 6px;font-size:12px}
+nav .tabs a em:empty{display:none}
+.tick{display:flex;align-items:stretch;background:light-dark(#fff8e8,#251f12);border-bottom:1px solid var(--line);overflow:hidden}
+.tick b{flex:none;background:var(--crit);color:#fff;padding:8px 14px;font-size:14px}
+.tick .mq{flex:1;overflow:hidden;display:flex;align-items:center}
+.tick .mq span{display:inline-block;white-space:nowrap;padding-left:100%;animation:mq 40s linear infinite;font-size:14px}
+.tick:hover .mq span{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-100%)}}
+#crumb{font-size:14px;color:var(--soft);padding:9px max(5vw,16px);background:var(--tint);border-bottom:1px solid var(--line)}
+#crumb a{color:var(--blue)}
 </style>
-<nav><b>SeedSafe</b><a href="#problem">Problem</a><a href="#features">Features</a><a href="#hardware">Hardware</a><a class="cta" href="#demo">Live demo</a></nav>
+<div class="util"><div class="wrap"><a href="#main" data-i="skip">Skip to main content</a><span data-i="textSize">Text size</span><button data-z=".9" aria-label="Smaller text">A-</button><button data-z="1" aria-label="Normal text">A</button><button data-z="1.12" aria-label="Larger text">A+</button>
+<select id="lang" aria-label="Language"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option></select></div></div>
+<header class="brand"><div class="wrap">
+<a class="lg" href="#home"><span class="seal"><svg width="34" height="34" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 24C13 14 7 9 2 8c1 8 5 12 11 12" fill="#1e7b3c"/><path d="M13 24c0-10 6-15 11-16-1 8-5 12-11 12" fill="#f08a24"/></svg></span><span><b>SeedSafe</b><small data-i="sysName">Seed Storage Monitoring System</small></span></a>
+<div class="stat"><span data-i="liveStatus">Live status</span><span class="badge" id="hstat"><i></i><span></span></span></div>
+</div></header>
+<nav aria-label="Main"><div class="tabs" id="tabs"></div></nav>
+<div class="tick"><b data-i="latestUpd">Latest updates</b><div class="mq"><span id="ticker"></span></div></div>
+<div id="crumb"></div>
+<main id="main">
 
+<!-- HOME -->
 <style>
-.hero{background:var(--soil);color:#f4eedc}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center}
-.hero h1{font-size:clamp(36px,5.4vw,58px);color:#fff}
-.hero p{color:#cfc6ad;font-size:18px;max-width:34em}
-.hero .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
-.hero .btns a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none}
-.hero svg{width:100%;height:auto;display:block}
-@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+.bn{padding:0;overflow:hidden}
+.bn svg{width:100%;height:auto;display:block;max-height:360px;background:#2b2618}
+#pcards{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+@media(min-width:1000px){#pcards{grid-template-columns:repeat(3,1fr)}}
+.bn .cap{padding:18px 20px}
+.bn h1{font-size:clamp(24px,3vw,32px);color:var(--hd)}
+.bn p{color:var(--soft);margin:.2em 0 14px}
+.btn,.btn2{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:4px;font-weight:700;text-decoration:none}
+.btn{background:var(--navy);color:#fff}.btn2{border:1px solid var(--navy);color:var(--hd)}
+.btn:hover{background:var(--navy2)}
+.nl{list-style:none;margin:0;padding:0}
+.nl li{padding:9px 0 9px 22px;border-bottom:1px dashed var(--line);position:relative;font-size:15px}
+.nl li::before{content:"";position:absolute;left:4px;top:17px;width:8px;height:8px;background:var(--gold)}
+.nowg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.pc{text-decoration:none;display:flex;gap:14px;align-items:flex-start}
+.pc .ic{width:48px;height:48px;border-radius:4px;display:grid;place-items:center;color:#fff;flex:none;background:var(--navy)}
+.pc h3{margin:0 0 4px}.pc p{margin:0;color:var(--soft);font-size:15px}
+.pc span{display:inline-block;margin-top:8px;font-weight:700;color:var(--blue);font-size:14px}
+.risk div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:center;margin:10px 0;font-weight:600}
+.risk i{display:block;height:18px;border-radius:2px;background:var(--navy)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.feat div{background:var(--tint);border:1px solid var(--line);border-radius:4px;padding:16px}
+.feat h4{color:var(--hd);font-size:17px;margin:0 0 4px}.feat p{margin:0;color:var(--soft);font-size:15px}
 </style>
-<header class="hero band"><div class="wrap">
-<div>
-<h1>Seeds that stay alive in storage.</h1>
-<p>SeedSafe watches a seed warehouse around the clock. It tracks temperature, humidity, water leaks and the door, warns the moment conditions turn risky, and keeps working even when Wi-Fi drops.</p>
-<div class="btns"><a href="#demo" style="background:var(--gold);color:#1d1a12">Try the live demo</a><a href="#features" style="border:2px solid #5d5640;color:#f4eedc">See features</a></div>
-</div>
-<svg viewBox="0 0 560 400" role="img" aria-label="Illustrated seed warehouse with sacks, sensors and a controller box">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2618"/><stop offset="1" stop-color="#3d3420"/></linearGradient>
-<linearGradient id="roof" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8442a"/><stop offset="1" stop-color="#8e321f"/></linearGradient></defs>
-<rect width="560" height="400" rx="20" fill="url(#sky)"/>
+<section class="page" id="p-home">
+<div class="band"><div class="wrap g g2" style="align-items:stretch">
+<div class="card bn"><svg viewBox="0 0 560 400" role="img" aria-label="Illustrated seed warehouse with sacks, a sensor and a controller sending data">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2618"/><stop offset="1" stop-color="#2b2618"/></linearGradient>
+<linearGradient id="roof" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c44a2c"/><stop offset="1" stop-color="#8e321f"/></linearGradient>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d6ad"/><stop offset="1" stop-color="#cdb98a"/></linearGradient></defs>
+<rect width="560" height="400" rx="0" fill="url(#sky)"/>
+<circle cx="90" cy="70" r="26" fill="#e8b931" opacity=".85"/>
+<g fill="#e8b931" opacity=".8"><ellipse cx="40" cy="200" rx="5" ry="8"/><ellipse cx="70" cy="140" rx="4" ry="7"/><ellipse cx="530" cy="110" rx="5" ry="8"/><ellipse cx="500" cy="60" rx="4" ry="6"/></g>
 <ellipse cx="290" cy="370" rx="250" ry="18" fill="#120f09" opacity=".6"/>
 <path d="M60 170 L290 60 L520 170 Z" fill="url(#roof)"/>
 <path d="M290 60 L520 170 L500 170 L290 76 Z" fill="#6f2617"/>
-<rect x="80" y="170" width="420" height="195" fill="#d9c79c"/>
+<rect x="80" y="170" width="420" height="195" fill="url(#wall)"/>
 <rect x="80" y="170" width="420" height="16" fill="#b9a678"/>
 <rect x="390" y="230" width="90" height="135" fill="#5a4a2e"/><rect x="398" y="238" width="74" height="127" fill="#6e5b39"/>
 <circle cx="462" cy="300" r="4" fill="#e8b931"/>
-<g id="sacks">
 <path d="M110 365 q-6-60 22-70 h56 q28 10 22 70z" fill="#efe1b8"/><path d="M180 295 q28 10 22 70 h-20 q6-50-12-70z" fill="#cdbb8b"/>
 <path d="M210 365 q-6-60 22-70 h56 q28 10 22 70z" fill="#efe1b8"/><path d="M280 295 q28 10 22 70 h-20 q6-50-12-70z" fill="#cdbb8b"/>
 <path d="M160 300 q-6-55 22-64 h56 q28 9 22 64z" fill="#f6ebc8"/><path d="M230 236 q28 9 22 64 h-20 q6-46-12-64z" fill="#d6c494"/>
 <text x="150" y="340" font-family="Space Grotesk" font-size="14" fill="#8a7445">WHEAT</text>
 <text x="250" y="340" font-family="Space Grotesk" font-size="14" fill="#8a7445">RICE</text>
-</g>
-<rect x="318" y="200" width="44" height="30" rx="6" fill="#1d1a12"/><circle cx="330" cy="215" r="5" fill="#2f7d4f"/><text x="338" y="219" font-family="Inter" font-size="10" fill="#e8b931">26°</text>
-<path d="M340 230 v40" stroke="#1d1a12" stroke-width="3"/>
-<rect x="520" y="200" width="30" height="0" fill="none"/>
-<g><rect x="502" y="220" width="46" height="62" rx="8" fill="#e8b931"/><rect x="510" y="230" width="30" height="20" rx="3" fill="#1d1a12"/><text x="512" y="244" font-family="Inter" font-size="9" fill="#7fe0a3">OK</text><circle cx="525" cy="268" r="6" fill="#1d1a12"/></g>
-<path d="M500 250 C 470 250 380 220 362 215" stroke="#e8b931" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+<rect x="318" y="200" width="50" height="30" rx="6" fill="#1d1a12"/><circle cx="330" cy="215" r="5" fill="#3ccf7a"/><text x="338" y="219" font-family="Inter" font-size="10" fill="#e8b931" id="heroT">27°</text>
+<path d="M343 230 v40" stroke="#1d1a12" stroke-width="3"/>
+<g><rect x="502" y="220" width="46" height="62" rx="8" fill="#e8b931"/><rect x="510" y="230" width="30" height="20" rx="3" fill="#1d1a12"/><text x="512" y="244" font-family="Inter" font-size="9" fill="#7fe0a3" id="heroS">OK</text><circle cx="525" cy="268" r="6" fill="#1d1a12"/></g>
+<path d="M500 250 C 470 250 380 220 368 215" stroke="#e8b931" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
 <g fill="none" stroke="#e8b931" stroke-width="3" stroke-linecap="round"><path d="M512 195 a18 18 0 0 1 26 0"/><path d="M504 184 a30 30 0 0 1 42 0"/></g>
-<text x="300" y="192" font-family="Inter" font-size="12" fill="#5a4a2e">Sensor node</text>
 <text x="525" y="302" text-anchor="middle" font-family="Inter" font-size="12" fill="#f4eedc">ESP32</text>
 </svg>
-</div></header>
-
-<style>
-#problem .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
-.stat{font:700 clamp(40px,6vw,64px) "Space Grotesk",sans-serif;color:var(--crit);line-height:1}
-.risk div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin:10px 0;font-weight:600}
-.risk i{display:block;height:22px;border-radius:6px;background:var(--gold)}
-@media(max-width:760px){#problem .wrap{grid-template-columns:1fr}}
-</style>
-<section id="problem" class="band"><div class="wrap">
-<div>
-<h2>Damp, hot storage kills seed quietly.</h2>
-<p>Seed is alive. In a warm, humid godown it absorbs moisture, starts to respire, and fungi and insects take over. By the time someone notices a smell or a wet sack, germination is already lost, and so is a season of planting.</p>
-<p>Most small and mid-size seed stores still rely on a wall thermometer and a weekly check. Nobody is watching at night, on holidays, or when it rains.</p>
+<div class="cap"><h1 data-i="heroTitle"></h1><p data-i="heroText"></p><div class="row"><a class="btn" href="#dashboard" data-i="heroBtn1"></a><a class="btn2" href="#trends" data-i="heroBtn2"></a></div></div></div>
+<div class="g" style="align-content:start">
+<div class="card"><h3 data-i="nowTitle"></h3><div id="nowCard"></div></div>
+<div class="card"><h3 data-i="notices"></h3><ul class="nl" id="notices"></ul></div>
 </div>
-<div>
-<h3>What goes wrong in a typical store</h3>
-<div class="risk" id="risk"></div>
-<p style="color:var(--soft);font-size:14px">Illustrative ranking of common storage risks, not measured data.</p>
-</div>
-</div></section>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap"><h2 data-i="exploreTitle"></h2><div class="g g3" id="pcards"></div></div></div>
+<div class="band" style="padding-top:0"><div class="wrap g g2" style="align-items:start">
+<div class="card"><h3 data-i="probTitle"></h3><p data-i="probP1"></p><p data-i="probP2"></p></div>
+<div class="card"><h3 data-i="riskTitle"></h3><div class="risk" id="risk"></div><p class="sim" data-i="riskNote"></p></div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap"><div class="card"><h3 data-i="featTitle"></h3><div class="feat" id="feat"></div></div></div></div>
+</section>
 
+<!-- DASHBOARD -->
 <style>
-#features{background:var(--soil);color:#f4eedc}
-.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.feat div{background:#28241a;border-radius:16px;padding:22px}
-.feat h3{color:var(--gold);font-size:21px}
-.feat p{margin:0;color:#cfc6ad}
-</style>
-<section id="features" class="band"><div class="wrap">
-<h2 style="color:#fff">Everything a storekeeper needs, on one screen.</h2>
-<div class="feat" id="feat"></div>
-</div></section>
-
-<style>
-.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
-.flow div{flex:1 1 150px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px}
-.flow b{display:block;font:700 18px "Space Grotesk",sans-serif;margin-bottom:4px}
-.parts{columns:2 260px;margin-top:28px;padding-left:20px}
-.parts li{margin-bottom:6px}
-</style>
-<section id="hardware" class="band"><div class="wrap">
-<h2>How it works</h2>
-<div class="flow" id="flow"></div>
-<ul class="parts" id="parts"></ul>
-</div></section>
-
-<style>
-#demo{background:light-dark(#efe7cf,#1a1710)}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
-.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-weight:700;color:#fff;background:var(--leaf)}
-.badge.warn{background:var(--warn)}.badge.crit{background:var(--crit)}
-.sim{font-size:13px;color:var(--soft)}
-select{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
-.k{background:var(--card);border-radius:14px;padding:16px;border:2px solid var(--line)}
-.k small{color:var(--soft);font-weight:600}
-.k b{display:block;font:700 34px "Space Grotesk",sans-serif;line-height:1.1}
-.k.warn{border-color:var(--warn)}.k.crit{border-color:var(--crit)}
-.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:16px}
-.panel{background:var(--card);border-radius:14px;padding:16px;border:2px solid var(--line)}
-.panel h3{font-size:19px}
-#chart{width:100%;height:340px;display:block}
 .zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.zone{border-radius:12px;padding:12px;background:light-dark(#f7f1de,#28241a);border-left:6px solid var(--leaf)}
-.zone.warn{border-color:var(--warn)}.zone.crit{border-color:var(--crit)}.zone.off{opacity:.5;border-color:#888}
-.zone b{display:block}
+.zone{border-radius:14px;padding:14px;background:var(--tint);border:2px solid transparent;position:relative;overflow:hidden}
+.zone b{display:block}.zone .v{font:700 22px var(--h)}
+.zone.warn{border-color:var(--warn)}.zone.crit{border-color:var(--crit)}.zone.off{opacity:.5}
+.zone .bar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.zone .bar i{display:block;height:100%;background:var(--blue);transition:width .6s}
 .scen{display:flex;flex-wrap:wrap;gap:8px}
-#alerts{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
-#alerts li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-#alerts li span{flex:1}
-#alerts li i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--warn)}
-#alerts li.crit i{background:var(--crit)}#alerts li.ok i{background:var(--leaf)}
-#alerts li.ack{opacity:.55}
-#alerts button{min-height:36px;padding:0 10px;font-size:13px}
-.leg{display:flex;gap:16px;font-size:14px;color:var(--soft)}.leg i{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:6px}
-@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.scen button.on{background:var(--gold);border-color:var(--gold);color:#1d1a12}
+.al{list-style:none;margin:0;padding:0}
+.al li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);animation:up .4s ease both}
+.al li span{flex:1}
+.al li>i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--warn)}
+.al li.crit>i{background:var(--crit);animation:blink 1s infinite}.al li.ok>i{background:var(--leaf);animation:none}
+.al li.ack{opacity:.55}
+.al button{min-height:36px;padding:0 10px;font-size:13px}
+.more{font-weight:700;color:var(--leaf);text-decoration:none}
+.lims{margin-top:16px;border-radius:14px;padding:14px;background:var(--tint)}.lims h4{margin:0 0 10px;font:700 16px var(--h)}.lims .lr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.wmini{display:flex;gap:14px;align-items:center}
+.wmini b{font:700 36px var(--h)}
 </style>
-<section id="demo" class="band"><div class="wrap">
-<div class="top">
-<div><h2 style="margin:0">Live dashboard</h2><span class="sim">Simulated sensor data, refreshed every 2 seconds</span></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-<label for="seed" class="sim">Seed type</label><select id="seed"></select>
-<span class="badge" id="badge">Normal</span>
+<section class="page" id="p-dashboard">
+<div class="ph band"><div class="wrap"><div><h2 data-i="dashTitle"></h2><p class="sim" style="color:#b9b19a" data-i="dashSim"></p></div>
+<div class="row"><label for="seed" style="color:#cfc6ad;font-size:14px" data-i="seedType"></label><select id="seed"></select><span class="badge" id="badge"><i></i><span></span></span></div></div></div>
+<div class="band"><div class="wrap g">
+<div class="g g4" id="kpis"></div>
+<div class="g g2">
+<div class="card"><div class="row sp"><h3 data-i="miniTrend"></h3><a class="more" href="#trends" data-i="openTrends"></a></div>
+<div class="leg"><span><i style="background:var(--crit)"></i><span data-i="legT"></span></span><span><i style="background:var(--blue)"></i><span data-i="legH"></span></span></div>
+<svg class="ch" id="miniChart" style="height:260px" role="img" aria-label="Recent temperature and humidity"></svg></div>
+<div class="g">
+<div class="card"><h3 data-i="scenTitle"></h3><div class="scen" id="scen"></div><p class="sim" id="mode" style="margin:10px 0 0"></p></div>
+<div class="card"><div class="row sp"><h3 data-i="outside"></h3><a class="more" href="#weather" data-i="openWeather"></a></div><div class="wmini" id="wmini"></div></div>
 </div>
 </div>
-<div class="kpis" id="kpis"></div>
-<div class="grid2">
-<div class="panel" style="grid-row:span 2">
-<h3>Last 2 minutes, warehouse average</h3>
-<div class="leg"><span><i style="background:var(--crit)"></i>Temperature °C</span><span><i style="background:#2f8fd6"></i>Humidity %</span></div>
-<svg id="chart" role="img" aria-label="Temperature and humidity trend"></svg>
+<div class="g g2">
+<div class="card"><h3 data-i="zonesTitle"></h3><div class="zones" id="zones"></div><div class="lims" id="lims1"></div></div>
+<div class="card"><div class="row sp"><h3 data-i="latest"></h3><a class="more" href="#alerts" data-i="viewAll"></a></div><ul class="al" id="alMini"></ul></div>
 </div>
-<div class="panel">
-<h3>Try a scenario</h3>
-<div class="scen" id="scen"></div>
-<p class="sim" id="mode" style="margin:12px 0 0">Running: normal conditions</p>
-</div>
-<div class="panel"><h3>Zones</h3><div class="zones" id="zones"></div></div>
-</div>
-<div class="grid2" style="grid-template-columns:1fr">
-<div class="panel"><h3>Alerts <button id="clear" style="float:right;min-height:36px">Clear resolved</button></h3><ul id="alerts"></ul></div>
-</div>
-</div></section>
+</div></div>
+</section>
 
+<!-- ALERTS -->
 <style>
-footer{background:var(--soil);color:#cfc6ad;text-align:center}
-footer b{color:var(--gold);font-family:"Space Grotesk",sans-serif;font-size:22px}
+.fil{display:flex;flex-wrap:wrap;gap:8px}
+.fil button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
-<footer class="band"><b>SeedSafe</b><p>Smart seed storage monitoring. Built with ESP32, FastAPI and React.</p></footer>
+<section class="page" id="p-alerts">
+<div class="ph band"><div class="wrap"><div><h2 data-i="alertsTitle"></h2><p data-i="alertsSub"></p></div></div></div>
+<div class="band"><div class="wrap g">
+<div class="g g4" id="aStats"></div>
+<div class="card">
+<div class="row sp" style="margin-bottom:8px"><div class="fil" id="fil"></div><div class="row"><button id="ackAll" data-i="ackAll"></button><button id="clear" data-i="clearBtn"></button></div></div>
+<ul class="al" id="alFull"></ul>
+</div>
+</div></div>
+</section>
+
+<!-- TRENDS -->
+<style>
+.fcg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.msg{margin:12px 0 0;font-weight:600;padding:12px 14px;border-radius:12px;background:light-dark(#e7f3ea,#1f2e23);color:light-dark(#1f5a37,#9fdcb4)}
+.msg.warn{background:light-dark(#fdf0dc,#33270f);color:light-dark(#8a5200,#f5c46c)}
+.msg.crit{background:light-dark(#fbe3e1,#3a1714);color:light-dark(#9b1f18,#ff9c94)}
+.ov{background:var(--soil);color:#f4eedc;border-color:var(--soil2)}
+.ov .st{background:var(--soil2)}.ov .st small,.ov .sim{color:#b9b19a}
+.ov td,.ov th{border-color:#3a3526}.ov th{color:#b9b19a}
+.gauge{display:flex;align-items:center;gap:14px}
+.gauge svg{width:84px;height:84px;flex:none}
+.zb{display:grid;grid-template-columns:130px minmax(0,1fr) 60px;gap:10px;align-items:center;margin:8px 0}
+.zb i{display:block;height:14px;border-radius:7px;background:var(--warn);transition:width .6s}
+.zb .tr{height:14px;border-radius:7px;background:#3a3526}
+</style>
+<section class="page" id="p-trends">
+<div class="ph band"><div class="wrap"><div><h2 data-i="trendsTitle"></h2><p data-i="trendsSub"></p></div>
+<div class="row"><label for="rng" style="color:#cfc6ad;font-size:14px" data-i="range"></label><select id="rng"></select><label for="zv" style="color:#cfc6ad;font-size:14px" data-i="view"></label><select id="zv"></select></div></div></div>
+<div class="band"><div class="wrap g">
+<div class="g g2">
+<div class="card"><div class="leg"><span><i style="background:var(--crit)"></i><span data-i="legT"></span></span><span><i style="background:var(--blue)"></i><span data-i="legH"></span></span><span><i style="background:repeating-linear-gradient(90deg,var(--soft) 0 4px,transparent 4px 7px)"></i><span data-i="legF"></span></span></div>
+<svg class="ch" id="bigChart" style="height:380px" role="img" aria-label="Temperature and humidity history with forecast"></svg></div>
+<div class="card"><h3 data-i="fcTitle"></h3><span class="sim" data-i="fcNext"></span>
+<div class="fcg"><div class="st"><small data-i="kTemp"></small><b id="fcT"></b><small id="fcTs"></small></div><div class="st"><small data-i="kHum"></small><b id="fcH"></b><small id="fcHs"></small></div></div>
+<p class="msg" id="fcMsg"></p><p class="sim" data-i="fcNote"></p><div class="lims" id="lims2"></div></div>
+</div>
+<div class="card ov">
+<div class="row sp"><div><h3 style="font-size:24px;color:var(--gold)" data-i="ovTitle"></h3><span class="sim" id="ovSub"></span></div><span class="chip" id="ovRisk"></span></div>
+<div class="g g4" style="margin-top:14px" id="ovStats"></div>
+<div class="g g2" style="margin-top:16px">
+<div><h3 data-i="zoneTbl"></h3><div class="scroll"><table class="stack"><thead><tr id="ovTh"></tr></thead><tbody id="ovTb"></tbody></table></div></div>
+<div><h3 data-i="mAbove"></h3><div id="ovBars"></div><h3 style="margin-top:16px" data-i="recT"></h3><div id="ovSum"></div></div>
+</div>
+</div>
+</div></div>
+</section>
+
+<!-- WEATHER -->
+<style>
+.wnow{background:linear-gradient(135deg,#2a5d8f,#1d3550);color:#fff;border:0}
+.wnow .big{font:700 64px var(--h);line-height:1}
+.wnow small{color:#cfe0f2}
+.wnow .row>div{min-width:110px}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.day{border-radius:14px;padding:14px;background:var(--tint);text-align:center}
+.day b{display:block}.day .t{font:700 20px var(--h)}
+.day svg,.wnow svg,.wmini svg{display:block;margin:6px auto}
+.sun{animation:float 6s ease-in-out infinite}
+</style>
+<section class="page" id="p-weather">
+<div class="ph band"><div class="wrap"><div><h2 data-i="wTitle"></h2><p data-i="wSub"></p></div>
+<div class="row"><label for="city" style="color:#cfc6ad;font-size:14px" data-i="city"></label><select id="city"></select></div></div></div>
+<div class="band"><div class="wrap g">
+<p class="msg" id="wState" style="margin:0"></p>
+<div class="g g2">
+<div class="card wnow" id="wNow"></div>
+<div class="card"><h3 data-i="wAdv"></h3><div id="wAdv"></div><div class="st" style="margin-top:12px"><small data-i="inside"></small><b id="wIn"></b></div></div>
+</div>
+<div class="card"><h3 data-i="w24"></h3><div class="leg"><span><i style="background:var(--crit)"></i><span data-i="wTemp"></span></span><span><i style="background:var(--blue)"></i><span data-i="wHum"></span></span><span><i style="background:#7a8fa6"></i><span data-i="wRain"></span></span></div><svg class="ch" id="wChart" style="height:280px" role="img" aria-label="Next 24 hours of outside temperature, humidity and rain chance"></svg></div>
+<div class="card"><h3 data-i="w7"></h3><div class="days" id="days"></div></div>
+</div></div>
+</section>
+
+<!-- REPORTS -->
+<style>
+.rbtns{display:flex;flex-wrap:wrap;gap:8px}
+.rbtns .main{background:var(--gold);border-color:var(--gold);color:#1d1a12}
+#rmsg{font-weight:600;color:var(--leaf);min-height:1.5em}
+</style>
+<section class="page" id="p-reports">
+<div class="ph band"><div class="wrap"><div><h2 data-i="repTitle"></h2><p data-i="reportsSub"></p></div>
+<div class="rbtns noprint"><button class="main" id="dl" data-i="dlBtn"></button><button id="cp" data-i="cpBtn"></button><button id="pr" data-i="prBtn"></button></div></div></div>
+<div class="band"><div class="wrap g">
+<p id="rmsg" class="noprint" style="margin:0"></p>
+<div class="card"><h3>SeedSafe</h3><span class="sim" id="rmeta"></span><div class="g g4" style="margin-top:14px" id="rstats"></div></div>
+<div class="card"><div class="scroll"><table class="stack"><thead><tr id="rth"></tr></thead><tbody id="rtb"></tbody></table></div></div>
+<div class="card"><h3 data-i="alertsTitle"></h3><div class="scroll"><table class="stack"><thead><tr id="rah"></tr></thead><tbody id="rab"></tbody></table></div></div>
+</div></div>
+</section>
+
+<!-- HARDWARE -->
+<style>
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;counter-reset:s}
+.flow .card b{display:block;font:700 19px var(--h);margin-bottom:4px}
+.flow .card::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#1d1a12;font-weight:700;margin-bottom:10px}
+#devsvg{width:100%;height:auto;display:block}
+.parts{columns:2 240px;padding-left:20px;margin:0}.parts li{margin-bottom:6px}
+</style>
+<section class="page" id="p-hardware">
+<div class="ph band"><div class="wrap"><div><h2 data-i="howTitle"></h2><p data-i="hardSub"></p></div></div></div>
+<div class="band"><div class="wrap g">
+<div class="flow" id="flow"></div>
+<div class="g g2" style="align-items:center">
+<div class="card" style="background:#fff">
+<svg id="devsvg" role="img" aria-label="SeedSafe controller unit with sensors" viewBox="70 90 820 500" xmlns="http://www.w3.org/2000/svg" font-family="Arial">
+<defs><linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1ea"/><stop offset="1" stop-color="#d8d3c6"/></linearGradient>
+<linearGradient id="sc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a3a"/><stop offset="1" stop-color="#0c141d"/></linearGradient></defs>
+<ellipse cx="330" cy="560" rx="260" ry="26" fill="#000" opacity=".18"/>
+<rect x="90" y="110" width="480" height="440" rx="34" fill="url(#bx)" stroke="#bdb6a6" stroke-width="3"/>
+<rect x="110" y="130" width="440" height="400" rx="24" fill="none" stroke="#e9e5da" stroke-width="3"/>
+<rect x="150" y="165" width="360" height="250" rx="14" fill="#2a2a2a"/>
+<rect x="165" y="180" width="330" height="220" rx="6" fill="url(#sc)"/>
+<text x="185" y="215" fill="#e8b931" font-size="20" font-weight="700">SeedSafe</text><circle cx="470" cy="208" r="8" fill="#e08a00"/>
+<text x="185" y="270" fill="#fff" font-size="44" font-weight="700">28.4°C</text>
+<text x="350" y="270" fill="#7cc4ff" font-size="44" font-weight="700">68%</text>
+<text x="185" y="300" fill="#9fb0c0" font-size="15">Temperature</text><text x="350" y="300" fill="#9fb0c0" font-size="15">Humidity</text>
+<rect x="185" y="330" width="290" height="44" rx="8" fill="#e08a00"/><text x="330" y="359" fill="#1d1a12" font-size="18" font-weight="700" text-anchor="middle">WARNING  Zone C humid</text>
+<circle cx="200" cy="470" r="14" fill="#2f7d4f"/><text x="224" y="476" fill="#5d5847" font-size="16">Wi-Fi</text>
+<circle cx="300" cy="470" r="14" fill="#e08a00"/><text x="324" y="476" fill="#5d5847" font-size="16">Alert</text>
+<circle cx="450" cy="470" r="22" fill="#3a3a3a"/><circle cx="450" cy="470" r="15" fill="#555"/>
+<g fill="#555"><circle cx="420" cy="470" r="2"/><circle cx="480" cy="470" r="2"/></g>
+
+<path d="M570 300 C 610 300, 620 260, 650 260" stroke="#2b2b2b" stroke-width="7" fill="none"/>
+<path d="M570 400 C 640 400, 650 470, 680 475" stroke="#2b2b2b" stroke-width="7" fill="none"/>
+<path d="M570 500 C 640 590, 720 580, 780 530" stroke="#2b2b2b" stroke-width="7" fill="none"/>
+<rect x="650" y="215" width="100" height="90" rx="14" fill="#f4f1ea" stroke="#bdb6a6" stroke-width="3"/>
+<g stroke="#bdb6a6" stroke-width="3">${''}</g>
+<rect x="670" y="235" width="60" height="50" rx="6" fill="#e5e0d3"/><g fill="#bdb6a6"><rect x="676" y="244" width="48" height="4"/><rect x="676" y="256" width="48" height="4"/><rect x="676" y="268" width="48" height="4"/></g>
+<text x="700" y="200" fill="#5d5847" font-size="16" text-anchor="middle" font-weight="700">SHT31 sensor</text>
+<rect x="680" y="420" width="40" height="110" rx="20" fill="#9aa1a8"/><rect x="686" y="430" width="28" height="90" rx="14" fill="#c4cad0"/>
+<text x="700" y="405" fill="#5d5847" font-size="16" text-anchor="middle" font-weight="700">Seed probe</text>
+<rect x="780" y="500" width="90" height="40" rx="6" fill="#c0392b"/><g stroke="#f4d03f" stroke-width="3"><path d="M792 510 v20 M804 510 v20 M816 510 v20 M828 510 v20 M840 510 v20 M852 510 v20"/></g>
+<text x="825" y="485" fill="#5d5847" font-size="16" text-anchor="middle" font-weight="700">Leak sensor</text>
+
+</svg>
+<p class="sim" style="color:#5d5847" data-i="render"></p></div>
+<div class="card"><h3 data-i="partsTitle"></h3><ul class="parts" id="parts"></ul></div>
+</div>
+</div></div>
+</section>
+
+</main>
+<style>
+footer{background:var(--navy2);color:#cfdbea;margin-top:24px}
+footer .fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;padding:32px max(5vw,16px);max-width:1240px;margin:auto}
+footer b{color:#fff;font-size:22px}
+footer h4{color:#fff;margin:0 0 10px;font-size:16px;border-bottom:2px solid var(--gold);display:inline-block;padding-bottom:4px}
+footer a{color:#cfdbea;text-decoration:none;display:block;padding:3px 0;font-size:15px}
+footer a:hover{color:#fff;text-decoration:underline}
+footer p{margin:.4em 0 0;font-size:15px}
+.fbot{background:#051f3d;color:#9fb3ca;font-size:13px}
+.fbot .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:12px max(5vw,16px)}
+</style>
+<footer><div class="fc">
+<div><b>SeedSafe</b><p data-i="sysName"></p><p data-i="aboutP"></p></div>
+<div><h4 data-i="quickLinks"></h4><div id="flinks"></div></div>
+<div><h4 data-i="notices"></h4><div id="fnotes"></div></div>
+</div>
+<div class="fbot"><div class="wrap"><span data-i="disclaimer"></span><span><span data-i="lastUpd"></span>: <span id="lastUpd"></span></span></div></div>
+</footer>
+<style>
+.card{border-radius:4px;border-width:1px;box-shadow:none}
+.card:hover{transform:none;box-shadow:none}
+.card h3{color:var(--hd);font-size:18px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.pc h3,.ov .st h3{border:0;padding:0}
+.page.on,.page.on .card{animation:none}
+.ph{background:var(--card)!important;background-image:none!important;color:var(--ink)!important;border-bottom:1px solid var(--line);padding-block:20px!important}
+.ph h2{color:var(--hd)!important}.ph p,.ph label{color:var(--soft)!important}
+button,select{border-radius:4px;border-width:1px}
+button:hover{border-color:var(--navy)}
+.badge{border-radius:4px;padding:6px 12px}
+.chip{border-radius:3px}
+.zone,.st,.day,.lims,.msg,.fcg div,.k{border-radius:4px}
+.k{border-width:1px}
+.scen button.on,.fil button.on,.rbtns .main{background:var(--navy);border-color:var(--navy);color:#fff}
+.flow .card::before{border-radius:4px;background:var(--navy);color:#fff}
+table{border:1px solid var(--line)}th{background:var(--tint);color:var(--ink);font-weight:700}
+.more{color:var(--blue)}
+.ov{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.ov .st{background:var(--tint)!important}.ov .st small,.ov .sim{color:var(--soft)!important}
+.ov td,.ov th{border-color:var(--line)!important}.ov th{color:var(--ink)!important}
+.ov h3{color:var(--hd)!important;font-size:20px!important}
+.zb .tr{background:var(--tint)!important;border:1px solid var(--line)}
+.wnow{background:var(--navy)!important}
+.sun{animation:none}
+.badge.crit{animation:pulse 1.6s infinite}
+</style>
 
 <script>
 {
 const $=i=>document.getElementById(i);
-$('risk').innerHTML=[['High humidity',92],['Heat build-up',78],['Water leak',55],['Door left open',40],['Pests and rodents',35]].map(([n,v])=>`<div><span>${n}</span><i style="width:${v}%"></i></div>`).join('');
-$('feat').innerHTML=[
-['Live monitoring','Temperature and humidity from every zone, with the hottest and most humid spot named.'],
-['Smart alerts','Warning and critical limits, high and low. Alerts escalate, and clear only when the condition clears.'],
-['Seed presets','Ready limits for rice, wheat, maize, pulses, groundnut and vegetable seed, or set your own.'],
-['Leak and door watch','Water sensor and door switch trigger instant alerts and a local buzzer.'],
-['Works offline','The controller buffers about an hour of readings without Wi-Fi and uploads them later.'],
-['Reports','History graphs, CSV export and PDF reports per warehouse and seed batch.'],
-['Trend forecast','A 2 hour temperature and humidity outlook from recent readings.'],
-['Local languages','English, Kannada and Hindi on mobile and desktop.']
-].map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
-$('flow').innerHTML=[['Sense','SHT31 and DS18B20 sensors, leak sensor, door switch'],['Decide locally','ESP32 checks limits, sounds the buzzer, shows status on a TFT'],['Send','Wi-Fi upload every 30 s, instantly on leak or door change'],['Store','FastAPI backend saves readings and manages alerts'],['Show','React dashboard updates live over WebSocket']].map(([b,p])=>`<div><b>${b}</b>${p}</div>`).join('');
-$('parts').innerHTML=['ESP32 DevKit V1 controller','SHT31 temperature and humidity sensors','DS18B20 probes inside seed sacks','Water leak sensor and door reed switch','ILI9341 TFT display and buzzer','FRAM and RTC for offline logging','12V supply with buck converter'].map(x=>`<li>${x}</li>`).join('');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAGES=['home','dashboard','alerts','trends','weather','reports','hardware'];
+const ICON={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',dashboard:'<path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/>',alerts:'<path d="M12 2a6 6 0 0 0-6 6v5l-2 3h16l-2-3V8a6 6 0 0 0-6-6zm-2 18a2 2 0 0 0 4 0z"/>',trends:'<path d="M3 17l6-6 4 4 8-8v5h2V3h-9v2h5l-6 6-4-4-8 8z"/>',weather:'<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/>',reports:'<path d="M6 2h9l5 5v15H6zM14 3v5h5M9 13h8M9 17h8"/>',hardware:'<path d="M8 2v3M12 2v3M16 2v3M8 19v3M12 19v3M16 19v3M2 8h3M2 12h3M2 16h3M19 8h3M19 12h3M19 16h3M6 6h12v12H6z"/>'};
+const ico=(k,s=18,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" aria-hidden="true">${ICON[k]}</svg>`;
 
-const P={Rice:[65,75],Wheat:[60,70],Maize:[65,75],Pulses:[65,72],Groundnut:[60,70],'Vegetable seed':[50,60]};
-const TW=30,TC=35;
-$('seed').innerHTML=Object.keys(P).map(k=>`<option>${k}</option>`).join('');
-const Z=['Zone A, front','Zone B, middle','Zone C, back'].map((n,i)=>({n,t:26+i*.6,h:56+i*1.5,on:true}));
-let mode='normal',leak=false,door=false,hist=[],alerts=[],id=0,active={};
+const L={
+en:{skip:'Skip to main content',textSize:'Text size',sysName:'Seed Storage Monitoring System',latestUpd:'Latest updates',allNormal:'All warehouse conditions are within safe limits.',quickLinks:'Quick links',notices:'Notices',noticeList:['Seed presets are available for six crops.','Live outside weather is available for ten cities.','Session reports can be downloaded as CSV or printed.','The dashboard is available in English, Kannada and Hindi.'],aboutP:'An ESP32 based system that monitors temperature, humidity, water leaks and door status in seed storage warehouses.',disclaimer:'SeedSafe is an independent student project and is not affiliated with any government department. Demo data is simulated.',lastUpd:'Last updated',liveStatus:'Live status',nav:['Home','Dashboard','Alerts','Trends','Weather','Reports','Hardware'],live:'Live',
+heroTitle:'Keeping stored seed safe, every hour of the day',heroText:'SeedSafe watches a seed warehouse around the clock. It tracks temperature, humidity, water leaks and the door, warns the moment conditions turn risky, and keeps working even when Wi-Fi drops.',heroBtn1:'Open dashboard',heroBtn2:'See trends',
+nowTitle:'Warehouse right now',exploreTitle:'Services',open:'Open',
+cards:[['Dashboard','Live readings from every zone and demo scenarios'],['Alerts','Every alert with filters and acknowledge'],['Trends','History, forecast and the overall trend report'],['Weather','Live outside weather and 7 day forecast'],['Reports','CSV download and printable report'],['Hardware','Sensors, ESP32 and how the system works']],
+probTitle:'Damp, hot storage kills seed quietly.',probP1:'Seed is alive. In a warm, humid godown it absorbs moisture, starts to respire, and fungi and insects take over. By the time someone notices a smell or a wet sack, germination is already lost.',probP2:'Most small and mid-size seed stores still rely on a wall thermometer and a weekly check. Nobody is watching at night, on holidays, or when it rains.',riskTitle:'What goes wrong in a typical store',riskNote:'Illustrative ranking of common storage risks, not measured data.',risks:['High humidity','Heat build-up','Water leak','Door left open','Pests and rodents'],
+featTitle:'Everything a storekeeper needs.',feats:[['Live monitoring','Temperature and humidity from every zone, with the hottest and most humid spot named.'],['Smart alerts','Warning and critical limits. Alerts escalate, and clear only when the condition clears.'],['Seed presets','Ready limits for rice, wheat, maize, pulses, groundnut and vegetable seed.'],['Leak and door watch','Water sensor and door switch trigger instant alerts and a local buzzer.'],['Works offline','The controller keeps about an hour of readings without Wi-Fi and uploads them later.'],['Trend forecast','Projects where conditions are heading and warns before a limit is crossed.'],['Live weather','Outside forecast with storage advice for the warehouse location.'],['Local languages','Switch every page between English, Kannada and Hindi.']],
+howTitle:'How it works',hardSub:'From sensor to screen',flow:[['Sense','SHT31 and DS18B20 sensors, leak sensor, door switch'],['Decide locally','ESP32 checks limits, sounds the buzzer, shows status on a TFT'],['Send','Wi-Fi upload every 30 s, instantly on leak or door change'],['Store','FastAPI backend saves readings and manages alerts'],['Show','Web dashboard updates live']],partsTitle:'Parts used',render:'Concept render of the SeedSafe unit',footer:'Smart seed storage monitoring. Demo uses simulated sensor data.',
+dashTitle:'Live dashboard',dashSim:'Simulated sensor data, refreshed every 2 seconds',seedType:'Seed type',seeds:['Rice','Wheat','Maize','Pulses','Groundnut','Vegetable seed'],status:['Normal','Warning','Critical'],kTemp:'Average temperature',kHum:'Average humidity',kLeak:'Water leak',kDoor:'Door',kDev:'Devices online',kAct:'Active alerts',hottest:'Hottest',humid:'Most humid',floor:'Floor sensor',reed:'Reed switch',detected:'Detected',dry:'Dry',open:'Open',closed:'Closed',
+miniTrend:'Last 2 minutes',openTrends:'Open trends',outside:'Outside now',openWeather:'Open weather',latest:'Latest alerts',viewAll:'View all',
+legT:'Temperature °C',legH:'Humidity %',legF:'Forecast',tLimit:'Temp limit',hLimit:'Humidity limit',now:'Now',scenTitle:'Try a scenario',scen:['Normal','Heat wave','Humidity spike','Water leak','Open door','Sensor offline'],running:'Running',modes:{normal:'normal conditions',heat:'heat wave',humid:'humidity spike',disc:'Zone C sensor offline',leak:'water leak',door:'door open'},zonesTitle:'Zones',zones:['Zone A, front','Zone B, middle','Zone C, back'],noSig:'No signal',
+alertsTitle:'Alerts',alertsSub:'Every warning and critical event from this session',fil:['All','Active','Critical','Resolved'],cActive:'Active',cCrit:'Critical',cAck:'Acknowledged',cRes:'Resolved',clearBtn:'Clear resolved',ackAll:'Acknowledge all',ack:'Acknowledge',resolved:'Resolved',none:'No alerts. All conditions within limits.',noneF:'Nothing in this filter.',aTemp:'temperature',aHum:'humidity',aOff:'sensor offline',aLeak:'Water leak detected near Zone B',aDoor:'Warehouse door open',
+trendsTitle:'Trends',trendsSub:'Temperature and humidity history with a short forecast',range:'Range',ranges:['Last 2 min','Last 5 min','Last 10 min'],view:'View',avgOpt:'Warehouse average',
+fcTitle:'Trend forecast',fcNext:'Expected in the next 1 minute',fcNote:'Linear trend of the last 40 seconds, at demo speed.',rising:'rising',falling:'falling',steady:'steady',fcOk:'Stable. No limit expected to be crossed in the next minute.',fcAlready:'{x} is already above the limit.',fcCross:'{x} may cross {l} in about {s} seconds.',
+limTitle:'Safe limits for {s}',ovTitle:'Overall trend report',ovSub:'Summary of {r}, {v}',mRate:'Rate of change',perMin:'per min',mStab:'Stability score',mRisk:'Risk level',riskLv:['Low risk','Medium risk','High risk'],mAbove:'Time above limit',mn:'Lowest',ag:'Average',mx:'Highest',tT:'Temperature',tH:'Humidity',zoneTbl:'Zone comparison',colTrend:'Trend',colRisk:'Risk',
+sumT:'Temperature is {d} at {r}°C per minute, averaging {a}°C.',sumH:'Humidity is {d} at {r}% per minute, averaging {a}%.',sumA:'Readings were above a limit for {t} of this range.',rec:['Storage conditions are stable. Keep routine checks.','Watch humidity closely and keep the door closed.','Act now. Inspect the affected zone, lift sacks off the floor and check for moisture.'],recT:'Summary and recommendation',
+wTitle:'Outside weather',wSub:'Live forecast for the warehouse location',city:'Location',wNow:'Right now',wTemp:'Temperature',wHum:'Humidity',wWind:'Wind',wRain:'Rain chance',w24:'Next 24 hours',w7:'7 day forecast',wAdv:'Storage advice',adv:{rain:'Rain is likely in the coming days. Check the roof, drains and the floor leak sensor.',hum:'Outside air is very humid. Keep doors closed and watch inside humidity.',hot:'Hot days ahead. Watch the top sacks and the zone near the roof.',ok:'Weather looks calm for storage this week. Keep routine checks.'},wLive:'Live data from Open-Meteo, updated {t}.',wSample:'Live weather could not load here, so sample data is shown. It loads on the hosted site.',wLoading:'Loading live weather',wc:['Clear','Partly cloudy','Cloudy','Fog','Drizzle','Rain','Showers','Thunderstorm','Snow'],inside:'Inside warehouse now',
+repTitle:'Session report',reportsSub:'Download or print a summary of this session',dlBtn:'Download CSV',cpBtn:'Copy CSV',prBtn:'Print or save PDF',rZone:'Zone',rMin:'Min',rAvg:'Avg',rMax:'Max',rReadings:'Readings recorded',rAlerts:'Alerts raised',rAbove:'Time above limit',rCrit:'Critical alerts',gen:'Generated',rTime:'Time',rLevel:'Level',rMsg:'Alert',copied:'CSV copied to clipboard.',dlNote:'Download started. If nothing happens, use Copy CSV.',prNote:'If the print window does not open here, use the hosted site.',copyFail:'Copy was blocked. Select the table and copy it instead.'},
+
+kn:{skip:'ಮುಖ್ಯ ವಿಷಯಕ್ಕೆ ಹೋಗಿ',textSize:'ಅಕ್ಷರ ಗಾತ್ರ',sysName:'ಬೀಜ ಸಂಗ್ರಹ ಮೇಲ್ವಿಚಾರಣಾ ವ್ಯವಸ್ಥೆ',latestUpd:'ಇತ್ತೀಚಿನ ಮಾಹಿತಿ',allNormal:'ಗೋದಾಮಿನ ಎಲ್ಲಾ ಸ್ಥಿತಿಗಳು ಸುರಕ್ಷಿತ ಮಿತಿಯೊಳಗಿವೆ.',quickLinks:'ತ್ವರಿತ ಲಿಂಕ್‌ಗಳು',notices:'ಸೂಚನೆಗಳು',noticeList:['ಆರು ಬೆಳೆಗಳಿಗೆ ಬೀಜ ಪೂರ್ವನಿಗದಿಗಳು ಲಭ್ಯವಿವೆ.','ಹತ್ತು ನಗರಗಳಿಗೆ ಲೈವ್ ಹೊರಗಿನ ಹವಾಮಾನ ಲಭ್ಯವಿದೆ.','ಅವಧಿ ವರದಿಗಳನ್ನು CSV ಆಗಿ ಡೌನ್‌ಲೋಡ್ ಅಥವಾ ಮುದ್ರಿಸಬಹುದು.','ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಇಂಗ್ಲಿಷ್, ಕನ್ನಡ ಮತ್ತು ಹಿಂದಿಯಲ್ಲಿ ಲಭ್ಯವಿದೆ.'],aboutP:'ಬೀಜ ಸಂಗ್ರಹ ಗೋದಾಮುಗಳಲ್ಲಿ ತಾಪಮಾನ, ತೇವಾಂಶ, ನೀರಿನ ಸೋರಿಕೆ ಮತ್ತು ಬಾಗಿಲಿನ ಸ್ಥಿತಿಯನ್ನು ಗಮನಿಸುವ ESP32 ಆಧಾರಿತ ವ್ಯವಸ್ಥೆ.',disclaimer:'SeedSafe ಸ್ವತಂತ್ರ ವಿದ್ಯಾರ್ಥಿ ಯೋಜನೆಯಾಗಿದ್ದು ಯಾವುದೇ ಸರ್ಕಾರಿ ಇಲಾಖೆಯೊಂದಿಗೆ ಸಂಬಂಧ ಹೊಂದಿಲ್ಲ. ಡೆಮೊ ಡೇಟಾ ಅನುಕರಿಸಲಾಗಿದೆ.',lastUpd:'ಕೊನೆಯ ನವೀಕರಣ',liveStatus:'ಲೈವ್ ಸ್ಥಿತಿ',nav:['ಮುಖಪುಟ','ಡ್ಯಾಶ್‌ಬೋರ್ಡ್','ಎಚ್ಚರಿಕೆಗಳು','ಪ್ರವೃತ್ತಿಗಳು','ಹವಾಮಾನ','ವರದಿಗಳು','ಹಾರ್ಡ್‌ವೇರ್'],live:'ಲೈವ್',
+heroTitle:'ಸಂಗ್ರಹದಲ್ಲಿ ಬೀಜಗಳು ಸುರಕ್ಷಿತ.',heroText:'SeedSafe ಬೀಜ ಗೋದಾಮನ್ನು ದಿನದ 24 ಗಂಟೆಯೂ ಗಮನಿಸುತ್ತದೆ. ತಾಪಮಾನ, ತೇವಾಂಶ, ನೀರಿನ ಸೋರಿಕೆ ಮತ್ತು ಬಾಗಿಲನ್ನು ಪರಿಶೀಲಿಸಿ, ಅಪಾಯ ಕಂಡ ತಕ್ಷಣ ಎಚ್ಚರಿಸುತ್ತದೆ. Wi-Fi ಇಲ್ಲದಿದ್ದರೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ.',heroBtn1:'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಿರಿ',heroBtn2:'ಪ್ರವೃತ್ತಿಗಳನ್ನು ನೋಡಿ',
+nowTitle:'ಈಗ ಗೋದಾಮಿನ ಸ್ಥಿತಿ',exploreTitle:'ಸೇವೆಗಳು',open:'ತೆರೆಯಿರಿ',
+cards:[['ಡ್ಯಾಶ್‌ಬೋರ್ಡ್','ಎಲ್ಲಾ ವಲಯಗಳ ಲೈವ್ ಓದುಗಳು ಮತ್ತು ಸನ್ನಿವೇಶಗಳು'],['ಎಚ್ಚರಿಕೆಗಳು','ಪ್ರತಿ ಎಚ್ಚರಿಕೆ, ಫಿಲ್ಟರ್ ಮತ್ತು ಸ್ವೀಕಾರ'],['ಪ್ರವೃತ್ತಿಗಳು','ಇತಿಹಾಸ, ಮುನ್ಸೂಚನೆ ಮತ್ತು ಒಟ್ಟು ಪ್ರವೃತ್ತಿ ವರದಿ'],['ಹವಾಮಾನ','ಹೊರಗಿನ ಲೈವ್ ಹವಾಮಾನ ಮತ್ತು 7 ದಿನದ ಮುನ್ಸೂಚನೆ'],['ವರದಿಗಳು','CSV ಡೌನ್‌ಲೋಡ್ ಮತ್ತು ಮುದ್ರಿಸಬಹುದಾದ ವರದಿ'],['ಹಾರ್ಡ್‌ವೇರ್','ಸಂವೇದಕಗಳು, ESP32 ಮತ್ತು ವ್ಯವಸ್ಥೆ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ']],
+probTitle:'ತೇವ ಮತ್ತು ಬಿಸಿ ಸಂಗ್ರಹ ಬೀಜವನ್ನು ಮೌನವಾಗಿ ಹಾಳುಮಾಡುತ್ತದೆ.',probP1:'ಬೀಜ ಜೀವಂತವಾಗಿದೆ. ಬಿಸಿ ಮತ್ತು ತೇವದ ಗೋದಾಮಿನಲ್ಲಿ ಅದು ತೇವಾಂಶವನ್ನು ಹೀರಿಕೊಳ್ಳುತ್ತದೆ, ನಂತರ ಶಿಲೀಂಧ್ರ ಮತ್ತು ಕೀಟಗಳು ಹರಡುತ್ತವೆ. ಯಾರಾದರೂ ವಾಸನೆ ಅಥವಾ ಒದ್ದೆ ಚೀಲವನ್ನು ಗಮನಿಸುವ ಹೊತ್ತಿಗೆ ಮೊಳಕೆ ಶಕ್ತಿ ಈಗಾಗಲೇ ಕಳೆದುಹೋಗಿರುತ್ತದೆ.',probP2:'ಹೆಚ್ಚಿನ ಸಣ್ಣ ಬೀಜ ಗೋದಾಮುಗಳು ಇನ್ನೂ ಗೋಡೆಯ ಥರ್ಮಾಮೀಟರ್ ಮತ್ತು ವಾರಕ್ಕೊಮ್ಮೆ ಪರಿಶೀಲನೆಯನ್ನು ಅವಲಂಬಿಸಿವೆ. ರಾತ್ರಿ, ರಜೆ ಅಥವಾ ಮಳೆಯಲ್ಲಿ ಯಾರೂ ನೋಡುವುದಿಲ್ಲ.',riskTitle:'ಸಾಮಾನ್ಯ ಗೋದಾಮಿನಲ್ಲಿ ಏನು ತಪ್ಪಾಗುತ್ತದೆ',riskNote:'ಉದಾಹರಣೆಗಾಗಿ ಮಾತ್ರ, ಅಳತೆ ಮಾಡಿದ ಡೇಟಾ ಅಲ್ಲ.',risks:['ಹೆಚ್ಚಿನ ತೇವಾಂಶ','ಶಾಖ ಸಂಗ್ರಹ','ನೀರಿನ ಸೋರಿಕೆ','ಬಾಗಿಲು ತೆರೆದಿರುವುದು','ಕೀಟ ಮತ್ತು ಇಲಿಗಳು'],
+featTitle:'ಗೋದಾಮು ನಿರ್ವಾಹಕರಿಗೆ ಬೇಕಾದ ಎಲ್ಲವೂ.',feats:[['ಲೈವ್ ಮೇಲ್ವಿಚಾರಣೆ','ಪ್ರತಿ ವಲಯದ ತಾಪಮಾನ ಮತ್ತು ತೇವಾಂಶ, ಅತಿ ಬಿಸಿ ಮತ್ತು ಅತಿ ತೇವದ ಸ್ಥಳದೊಂದಿಗೆ.'],['ಸ್ಮಾರ್ಟ್ ಎಚ್ಚರಿಕೆಗಳು','ಎಚ್ಚರಿಕೆ ಮತ್ತು ಗಂಭೀರ ಮಿತಿಗಳು. ಸಮಸ್ಯೆ ಸರಿಯಾದಾಗ ಮಾತ್ರ ಎಚ್ಚರಿಕೆ ತೆರವಾಗುತ್ತದೆ.'],['ಬೀಜ ಪೂರ್ವನಿಗದಿಗಳು','ಭತ್ತ, ಗೋಧಿ, ಮೆಕ್ಕೆಜೋಳ, ಬೇಳೆಕಾಳು, ಶೇಂಗಾ ಮತ್ತು ತರಕಾರಿ ಬೀಜಗಳಿಗೆ ಸಿದ್ಧ ಮಿತಿಗಳು.'],['ಸೋರಿಕೆ ಮತ್ತು ಬಾಗಿಲು ನಿಗಾ','ನೀರಿನ ಸಂವೇದಕ ಮತ್ತು ಬಾಗಿಲು ಸ್ವಿಚ್ ತಕ್ಷಣ ಎಚ್ಚರಿಕೆ ಮತ್ತು ಬಜರ್ ನೀಡುತ್ತವೆ.'],['ಆಫ್‌ಲೈನ್‌ನಲ್ಲೂ ಕೆಲಸ','Wi-Fi ಇಲ್ಲದಿದ್ದರೆ ಸುಮಾರು ಒಂದು ಗಂಟೆಯ ಓದುಗಳನ್ನು ಉಳಿಸಿ ನಂತರ ಕಳುಹಿಸುತ್ತದೆ.'],['ಪ್ರವೃತ್ತಿ ಮುನ್ಸೂಚನೆ','ಸ್ಥಿತಿ ಎತ್ತ ಸಾಗುತ್ತಿದೆ ಎಂದು ಅಂದಾಜಿಸಿ, ಮಿತಿ ದಾಟುವ ಮೊದಲೇ ಎಚ್ಚರಿಸುತ್ತದೆ.'],['ಲೈವ್ ಹವಾಮಾನ','ಗೋದಾಮಿನ ಸ್ಥಳದ ಹೊರಗಿನ ಮುನ್ಸೂಚನೆ ಮತ್ತು ಸಂಗ್ರಹ ಸಲಹೆ.'],['ಸ್ಥಳೀಯ ಭಾಷೆಗಳು','ಪ್ರತಿ ಪುಟವನ್ನು ಇಂಗ್ಲಿಷ್, ಕನ್ನಡ ಮತ್ತು ಹಿಂದಿಗೆ ಬದಲಿಸಿ.']],
+howTitle:'ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ',hardSub:'ಸಂವೇದಕದಿಂದ ಪರದೆಯವರೆಗೆ',flow:[['ಗ್ರಹಿಸು','SHT31 ಮತ್ತು DS18B20 ಸಂವೇದಕಗಳು, ಸೋರಿಕೆ ಸಂವೇದಕ, ಬಾಗಿಲು ಸ್ವಿಚ್'],['ಸ್ಥಳದಲ್ಲೇ ನಿರ್ಧಾರ','ESP32 ಮಿತಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ, ಬಜರ್ ಮೊಳಗಿಸಿ, TFT ಪರದೆಯಲ್ಲಿ ಸ್ಥಿತಿ ತೋರಿಸುತ್ತದೆ'],['ಕಳುಹಿಸು','ಪ್ರತಿ 30 ಸೆಕೆಂಡಿಗೆ Wi-Fi ಮೂಲಕ, ಸೋರಿಕೆ ಅಥವಾ ಬಾಗಿಲು ಬದಲಾದಾಗ ತಕ್ಷಣ'],['ಸಂಗ್ರಹಿಸು','FastAPI ಸರ್ವರ್ ಓದುಗಳನ್ನು ಉಳಿಸಿ ಎಚ್ಚರಿಕೆಗಳನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ'],['ತೋರಿಸು','ವೆಬ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಲೈವ್ ಆಗಿ ನವೀಕರಿಸುತ್ತದೆ']],partsTitle:'ಬಳಸಿದ ಭಾಗಗಳು',render:'SeedSafe ಘಟಕದ ಪರಿಕಲ್ಪನಾ ಚಿತ್ರ',footer:'ಸ್ಮಾರ್ಟ್ ಬೀಜ ಸಂಗ್ರಹ ಮೇಲ್ವಿಚಾರಣೆ. ಡೆಮೊ ಅನುಕರಿಸಿದ ಸಂವೇದಕ ಡೇಟಾ ಬಳಸುತ್ತದೆ.',
+dashTitle:'ಲೈವ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್',dashSim:'ಅನುಕರಿಸಿದ ಸಂವೇದಕ ಡೇಟಾ, ಪ್ರತಿ 2 ಸೆಕೆಂಡಿಗೆ ನವೀಕರಣ',seedType:'ಬೀಜದ ಪ್ರಕಾರ',seeds:['ಭತ್ತ','ಗೋಧಿ','ಮೆಕ್ಕೆಜೋಳ','ಬೇಳೆಕಾಳು','ಶೇಂಗಾ','ತರಕಾರಿ ಬೀಜ'],status:['ಸಾಮಾನ್ಯ','ಎಚ್ಚರಿಕೆ','ಗಂಭೀರ'],kTemp:'ಸರಾಸರಿ ತಾಪಮಾನ',kHum:'ಸರಾಸರಿ ತೇವಾಂಶ',kLeak:'ನೀರಿನ ಸೋರಿಕೆ',kDoor:'ಬಾಗಿಲು',kDev:'ಆನ್‌ಲೈನ್ ಸಾಧನಗಳು',kAct:'ಸಕ್ರಿಯ ಎಚ್ಚರಿಕೆಗಳು',hottest:'ಅತಿ ಬಿಸಿ',humid:'ಅತಿ ತೇವ',floor:'ನೆಲದ ಸಂವೇದಕ',reed:'ರೀಡ್ ಸ್ವಿಚ್',detected:'ಪತ್ತೆಯಾಗಿದೆ',dry:'ಒಣ',open:'ತೆರೆದಿದೆ',closed:'ಮುಚ್ಚಿದೆ',
+miniTrend:'ಕಳೆದ 2 ನಿಮಿಷ',openTrends:'ಪ್ರವೃತ್ತಿಗಳು ತೆರೆಯಿರಿ',outside:'ಹೊರಗೆ ಈಗ',openWeather:'ಹವಾಮಾನ ತೆರೆಯಿರಿ',latest:'ಇತ್ತೀಚಿನ ಎಚ್ಚರಿಕೆಗಳು',viewAll:'ಎಲ್ಲವನ್ನೂ ನೋಡಿ',
+legT:'ತಾಪಮಾನ °C',legH:'ತೇವಾಂಶ %',legF:'ಮುನ್ಸೂಚನೆ',tLimit:'ತಾಪಮಾನ ಮಿತಿ',hLimit:'ತೇವಾಂಶ ಮಿತಿ',now:'ಈಗ',scenTitle:'ಸನ್ನಿವೇಶ ಪ್ರಯತ್ನಿಸಿ',scen:['ಸಾಮಾನ್ಯ','ಬಿಸಿಗಾಳಿ','ತೇವಾಂಶ ಏರಿಕೆ','ನೀರಿನ ಸೋರಿಕೆ','ಬಾಗಿಲು ತೆರೆ','ಸಂವೇದಕ ಆಫ್‌ಲೈನ್'],running:'ಚಾಲನೆಯಲ್ಲಿ',modes:{normal:'ಸಾಮಾನ್ಯ ಸ್ಥಿತಿ',heat:'ಬಿಸಿಗಾಳಿ',humid:'ತೇವಾಂಶ ಏರಿಕೆ',disc:'ವಲಯ C ಸಂವೇದಕ ಆಫ್‌ಲೈನ್',leak:'ನೀರಿನ ಸೋರಿಕೆ',door:'ಬಾಗಿಲು ತೆರೆದಿದೆ'},zonesTitle:'ವಲಯಗಳು',zones:['ವಲಯ A, ಮುಂಭಾಗ','ವಲಯ B, ಮಧ್ಯ','ವಲಯ C, ಹಿಂಭಾಗ'],noSig:'ಸಿಗ್ನಲ್ ಇಲ್ಲ',
+alertsTitle:'ಎಚ್ಚರಿಕೆಗಳು',alertsSub:'ಈ ಅವಧಿಯ ಎಲ್ಲಾ ಎಚ್ಚರಿಕೆ ಮತ್ತು ಗಂಭೀರ ಘಟನೆಗಳು',fil:['ಎಲ್ಲಾ','ಸಕ್ರಿಯ','ಗಂಭೀರ','ಪರಿಹಾರವಾದವು'],cActive:'ಸಕ್ರಿಯ',cCrit:'ಗಂಭೀರ',cAck:'ಸ್ವೀಕರಿಸಲಾಗಿದೆ',cRes:'ಪರಿಹಾರವಾದವು',clearBtn:'ಪರಿಹಾರವಾದವನ್ನು ತೆರವುಗೊಳಿಸಿ',ackAll:'ಎಲ್ಲವನ್ನೂ ಸ್ವೀಕರಿಸಿ',ack:'ಸ್ವೀಕರಿಸಿ',resolved:'ಪರಿಹಾರವಾಗಿದೆ',none:'ಯಾವುದೇ ಎಚ್ಚರಿಕೆ ಇಲ್ಲ. ಎಲ್ಲವೂ ಮಿತಿಯೊಳಗಿದೆ.',noneF:'ಈ ಫಿಲ್ಟರ್‌ನಲ್ಲಿ ಏನೂ ಇಲ್ಲ.',aTemp:'ತಾಪಮಾನ',aHum:'ತೇವಾಂಶ',aOff:'ಸಂವೇದಕ ಆಫ್‌ಲೈನ್',aLeak:'ವಲಯ B ಬಳಿ ನೀರಿನ ಸೋರಿಕೆ ಪತ್ತೆಯಾಗಿದೆ',aDoor:'ಗೋದಾಮಿನ ಬಾಗಿಲು ತೆರೆದಿದೆ',
+trendsTitle:'ಪ್ರವೃತ್ತಿಗಳು',trendsSub:'ತಾಪಮಾನ ಮತ್ತು ತೇವಾಂಶದ ಇತಿಹಾಸ ಹಾಗೂ ಕಿರು ಮುನ್ಸೂಚನೆ',range:'ಅವಧಿ',ranges:['ಕಳೆದ 2 ನಿಮಿಷ','ಕಳೆದ 5 ನಿಮಿಷ','ಕಳೆದ 10 ನಿಮಿಷ'],view:'ವೀಕ್ಷಣೆ',avgOpt:'ಗೋದಾಮಿನ ಸರಾಸರಿ',
+fcTitle:'ಪ್ರವೃತ್ತಿ ಮುನ್ಸೂಚನೆ',fcNext:'ಮುಂದಿನ 1 ನಿಮಿಷದಲ್ಲಿ ನಿರೀಕ್ಷೆ',fcNote:'ಕಳೆದ 40 ಸೆಕೆಂಡಿನ ರೇಖೀಯ ಪ್ರವೃತ್ತಿ, ಡೆಮೊ ವೇಗದಲ್ಲಿ.',rising:'ಏರುತ್ತಿದೆ',falling:'ಇಳಿಯುತ್ತಿದೆ',steady:'ಸ್ಥಿರ',fcOk:'ಸ್ಥಿರ. ಮುಂದಿನ ನಿಮಿಷದಲ್ಲಿ ಮಿತಿ ದಾಟುವ ನಿರೀಕ್ಷೆ ಇಲ್ಲ.',fcAlready:'{x} ಈಗಾಗಲೇ ಮಿತಿ ಮೀರಿದೆ.',fcCross:'{x} ಸುಮಾರು {s} ಸೆಕೆಂಡಿನಲ್ಲಿ {l} ದಾಟಬಹುದು.',
+limTitle:'{s} ಗಾಗಿ ಸುರಕ್ಷಿತ ಮಿತಿಗಳು',ovTitle:'ಒಟ್ಟು ಪ್ರವೃತ್ತಿ ವರದಿ',ovSub:'{r}, {v} ಸಾರಾಂಶ',mRate:'ಬದಲಾವಣೆಯ ದರ',perMin:'ಪ್ರತಿ ನಿಮಿಷ',mStab:'ಸ್ಥಿರತೆ ಅಂಕ',mRisk:'ಅಪಾಯ ಮಟ್ಟ',riskLv:['ಕಡಿಮೆ ಅಪಾಯ','ಮಧ್ಯಮ ಅಪಾಯ','ಹೆಚ್ಚು ಅಪಾಯ'],mAbove:'ಮಿತಿ ಮೀರಿದ ಸಮಯ',mn:'ಕನಿಷ್ಠ',ag:'ಸರಾಸರಿ',mx:'ಗರಿಷ್ಠ',tT:'ತಾಪಮಾನ',tH:'ತೇವಾಂಶ',zoneTbl:'ವಲಯ ಹೋಲಿಕೆ',colTrend:'ಪ್ರವೃತ್ತಿ',colRisk:'ಅಪಾಯ',
+sumT:'ತಾಪಮಾನ ಪ್ರತಿ ನಿಮಿಷಕ್ಕೆ {r}°C ದರದಲ್ಲಿ {d}, ಸರಾಸರಿ {a}°C.',sumH:'ತೇವಾಂಶ ಪ್ರತಿ ನಿಮಿಷಕ್ಕೆ {r}% ದರದಲ್ಲಿ {d}, ಸರಾಸರಿ {a}%.',sumA:'ಈ ಅವಧಿಯಲ್ಲಿ {t} ಕಾಲ ಓದುಗಳು ಮಿತಿ ಮೀರಿದ್ದವು.',rec:['ಸಂಗ್ರಹ ಸ್ಥಿತಿ ಸ್ಥಿರವಾಗಿದೆ. ನಿಯಮಿತ ಪರಿಶೀಲನೆ ಮುಂದುವರಿಸಿ.','ತೇವಾಂಶವನ್ನು ಗಮನವಿಟ್ಟು ನೋಡಿ ಮತ್ತು ಬಾಗಿಲು ಮುಚ್ಚಿಡಿ.','ತಕ್ಷಣ ಕ್ರಮ ಕೈಗೊಳ್ಳಿ. ಸಂಬಂಧಿತ ವಲಯವನ್ನು ಪರಿಶೀಲಿಸಿ, ಚೀಲಗಳನ್ನು ನೆಲದಿಂದ ಮೇಲೆತ್ತಿ ಮತ್ತು ತೇವ ಪರೀಕ್ಷಿಸಿ.'],recT:'ಸಾರಾಂಶ ಮತ್ತು ಶಿಫಾರಸು',
+wTitle:'ಹೊರಗಿನ ಹವಾಮಾನ',wSub:'ಗೋದಾಮಿನ ಸ್ಥಳದ ಲೈವ್ ಮುನ್ಸೂಚನೆ',city:'ಸ್ಥಳ',wNow:'ಈಗ',wTemp:'ತಾಪಮಾನ',wHum:'ತೇವಾಂಶ',wWind:'ಗಾಳಿ',wRain:'ಮಳೆ ಸಾಧ್ಯತೆ',w24:'ಮುಂದಿನ 24 ಗಂಟೆ',w7:'7 ದಿನದ ಮುನ್ಸೂಚನೆ',wAdv:'ಸಂಗ್ರಹ ಸಲಹೆ',adv:{rain:'ಮುಂದಿನ ದಿನಗಳಲ್ಲಿ ಮಳೆ ಸಾಧ್ಯತೆ ಇದೆ. ಛಾವಣಿ, ಚರಂಡಿ ಮತ್ತು ನೆಲದ ಸೋರಿಕೆ ಸಂವೇದಕವನ್ನು ಪರಿಶೀಲಿಸಿ.',hum:'ಹೊರಗಿನ ಗಾಳಿ ತುಂಬಾ ತೇವವಾಗಿದೆ. ಬಾಗಿಲು ಮುಚ್ಚಿಡಿ ಮತ್ತು ಒಳಗಿನ ತೇವಾಂಶ ಗಮನಿಸಿ.',hot:'ಮುಂದೆ ಬಿಸಿ ದಿನಗಳಿವೆ. ಮೇಲಿನ ಚೀಲಗಳು ಮತ್ತು ಛಾವಣಿ ಬಳಿಯ ವಲಯವನ್ನು ಗಮನಿಸಿ.',ok:'ಈ ವಾರ ಸಂಗ್ರಹಕ್ಕೆ ಹವಾಮಾನ ಶಾಂತವಾಗಿದೆ. ನಿಯಮಿತ ಪರಿಶೀಲನೆ ಮುಂದುವರಿಸಿ.'},wLive:'Open-Meteo ನಿಂದ ಲೈವ್ ಡೇಟಾ, {t} ಕ್ಕೆ ನವೀಕರಿಸಲಾಗಿದೆ.',wSample:'ಇಲ್ಲಿ ಲೈವ್ ಹವಾಮಾನ ಲೋಡ್ ಆಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಮಾದರಿ ಡೇಟಾ ತೋರಿಸಲಾಗಿದೆ. ಹೋಸ್ಟ್ ಮಾಡಿದ ಸೈಟ್‌ನಲ್ಲಿ ಲೋಡ್ ಆಗುತ್ತದೆ.',wLoading:'ಲೈವ್ ಹವಾಮಾನ ಲೋಡ್ ಆಗುತ್ತಿದೆ',wc:['ಸ್ಪಷ್ಟ','ಭಾಗಶಃ ಮೋಡ','ಮೋಡ','ಮಂಜು','ತುಂತುರು ಮಳೆ','ಮಳೆ','ಮಳೆ ಸುರಿತ','ಗುಡುಗು ಸಹಿತ ಮಳೆ','ಹಿಮ'],inside:'ಈಗ ಗೋದಾಮಿನ ಒಳಗೆ',
+repTitle:'ಅವಧಿ ವರದಿ',reportsSub:'ಈ ಅವಧಿಯ ಸಾರಾಂಶವನ್ನು ಡೌನ್‌ಲೋಡ್ ಅಥವಾ ಮುದ್ರಿಸಿ',dlBtn:'CSV ಡೌನ್‌ಲೋಡ್',cpBtn:'CSV ನಕಲಿಸಿ',prBtn:'ಮುದ್ರಿಸಿ ಅಥವಾ PDF ಉಳಿಸಿ',rZone:'ವಲಯ',rMin:'ಕನಿಷ್ಠ',rAvg:'ಸರಾಸರಿ',rMax:'ಗರಿಷ್ಠ',rReadings:'ದಾಖಲಾದ ಓದುಗಳು',rAlerts:'ಎಚ್ಚರಿಕೆಗಳು',rAbove:'ಮಿತಿ ಮೀರಿದ ಸಮಯ',rCrit:'ಗಂಭೀರ ಎಚ್ಚರಿಕೆಗಳು',gen:'ರಚಿಸಲಾಗಿದೆ',rTime:'ಸಮಯ',rLevel:'ಮಟ್ಟ',rMsg:'ಎಚ್ಚರಿಕೆ',copied:'CSV ನಕಲಿಸಲಾಗಿದೆ.',dlNote:'ಡೌನ್‌ಲೋಡ್ ಆರಂಭವಾಗಿದೆ. ಆಗದಿದ್ದರೆ CSV ನಕಲಿಸಿ ಬಳಸಿ.',prNote:'ಇಲ್ಲಿ ಮುದ್ರಣ ತೆರೆಯದಿದ್ದರೆ, ಹೋಸ್ಟ್ ಮಾಡಿದ ಸೈಟ್ ಬಳಸಿ.',copyFail:'ನಕಲು ತಡೆಯಲಾಗಿದೆ. ಟೇಬಲ್ ಆಯ್ಕೆಮಾಡಿ ನಕಲಿಸಿ.'},
+
+hi:{skip:'मुख्य सामग्री पर जाएँ',textSize:'अक्षर आकार',sysName:'बीज भंडारण निगरानी प्रणाली',latestUpd:'ताज़ा जानकारी',allNormal:'गोदाम की सभी स्थितियाँ सुरक्षित सीमा में हैं।',quickLinks:'त्वरित लिंक',notices:'सूचनाएँ',noticeList:['छह फ़सलों के लिए बीज प्रीसेट उपलब्ध हैं।','दस शहरों के लिए बाहर का लाइव मौसम उपलब्ध है।','सत्र रिपोर्ट CSV में डाउनलोड या प्रिंट की जा सकती है।','डैशबोर्ड अंग्रेज़ी, कन्नड़ और हिंदी में उपलब्ध है।'],aboutP:'ESP32 आधारित प्रणाली जो बीज भंडारण गोदामों में तापमान, नमी, पानी के रिसाव और दरवाज़े की स्थिति की निगरानी करती है।',disclaimer:'SeedSafe एक स्वतंत्र छात्र परियोजना है और किसी सरकारी विभाग से संबद्ध नहीं है। डेमो डेटा सिम्युलेटेड है।',lastUpd:'अंतिम अपडेट',liveStatus:'लाइव स्थिति',nav:['होम','डैशबोर्ड','अलर्ट','रुझान','मौसम','रिपोर्ट','हार्डवेयर'],live:'लाइव',
+heroTitle:'भंडारण में बीज सुरक्षित रहें।',heroText:'SeedSafe बीज गोदाम पर चौबीसों घंटे नज़र रखता है। यह तापमान, नमी, पानी के रिसाव और दरवाज़े की निगरानी करता है, खतरा होते ही चेतावनी देता है, और Wi-Fi बंद होने पर भी काम करता रहता है।',heroBtn1:'डैशबोर्ड खोलें',heroBtn2:'रुझान देखें',
+nowTitle:'अभी गोदाम की स्थिति',exploreTitle:'सेवाएँ',open:'खोलें',
+cards:[['डैशबोर्ड','हर ज़ोन की लाइव रीडिंग और डेमो परिदृश्य'],['अलर्ट','हर अलर्ट, फ़िल्टर और स्वीकार'],['रुझान','इतिहास, पूर्वानुमान और कुल रुझान रिपोर्ट'],['मौसम','बाहर का लाइव मौसम और 7 दिन का पूर्वानुमान'],['रिपोर्ट','CSV डाउनलोड और प्रिंट योग्य रिपोर्ट'],['हार्डवेयर','सेंसर, ESP32 और सिस्टम कैसे काम करता है']],
+probTitle:'नमी और गर्मी चुपचाप बीज को खराब कर देती है।',probP1:'बीज जीवित होता है। गर्म और नम गोदाम में यह नमी सोखता है, फिर फफूंद और कीड़े लग जाते हैं। जब तक किसी को गंध या गीली बोरी दिखती है, तब तक अंकुरण क्षमता खत्म हो चुकी होती है।',probP2:'ज़्यादातर छोटे बीज गोदाम अब भी दीवार के थर्मामीटर और हफ्ते में एक बार की जाँच पर निर्भर हैं। रात, छुट्टी या बारिश में कोई नहीं देखता।',riskTitle:'आम गोदाम में क्या गड़बड़ होती है',riskNote:'केवल उदाहरण, मापा गया डेटा नहीं।',risks:['अधिक नमी','गर्मी बढ़ना','पानी का रिसाव','दरवाज़ा खुला रहना','कीड़े और चूहे'],
+featTitle:'गोदाम प्रबंधक को जो चाहिए, सब कुछ।',feats:[['लाइव निगरानी','हर ज़ोन का तापमान और नमी, सबसे गर्म और सबसे नम जगह के साथ।'],['स्मार्ट अलर्ट','चेतावनी और गंभीर सीमाएँ। समस्या ठीक होने पर ही अलर्ट हटता है।'],['बीज प्रीसेट','धान, गेहूँ, मक्का, दालें, मूँगफली और सब्ज़ी बीजों के लिए तैयार सीमाएँ।'],['रिसाव और दरवाज़ा निगरानी','पानी सेंसर और दरवाज़ा स्विच तुरंत अलर्ट और बज़र देते हैं।'],['ऑफ़लाइन भी काम','Wi-Fi न होने पर लगभग एक घंटे की रीडिंग सहेजकर बाद में भेजता है।'],['रुझान पूर्वानुमान','स्थिति किस ओर जा रही है इसका अनुमान लगाकर सीमा पार होने से पहले चेतावनी देता है।'],['लाइव मौसम','गोदाम की जगह का बाहरी पूर्वानुमान और भंडारण सलाह।'],['स्थानीय भाषाएँ','हर पेज को अंग्रेज़ी, कन्नड़ और हिंदी में बदलें।']],
+howTitle:'यह कैसे काम करता है',hardSub:'सेंसर से स्क्रीन तक',flow:[['पहचान','SHT31 और DS18B20 सेंसर, रिसाव सेंसर, दरवाज़ा स्विच'],['स्थानीय निर्णय','ESP32 सीमाएँ जाँचता है, बज़र बजाता है, TFT पर स्थिति दिखाता है'],['भेजना','हर 30 सेकंड Wi-Fi से, रिसाव या दरवाज़ा बदलने पर तुरंत'],['संग्रह','FastAPI सर्वर रीडिंग सहेजता है और अलर्ट संभालता है'],['दिखाना','वेब डैशबोर्ड लाइव अपडेट होता है']],partsTitle:'उपयोग किए गए पुर्ज़े',render:'SeedSafe यूनिट का कॉन्सेप्ट चित्र',footer:'स्मार्ट बीज भंडारण निगरानी। डेमो में सिम्युलेटेड सेंसर डेटा है।',
+dashTitle:'लाइव डैशबोर्ड',dashSim:'सिम्युलेटेड सेंसर डेटा, हर 2 सेकंड में अपडेट',seedType:'बीज का प्रकार',seeds:['धान','गेहूँ','मक्का','दालें','मूँगफली','सब्ज़ी बीज'],status:['सामान्य','चेतावनी','गंभीर'],kTemp:'औसत तापमान',kHum:'औसत नमी',kLeak:'पानी का रिसाव',kDoor:'दरवाज़ा',kDev:'ऑनलाइन डिवाइस',kAct:'सक्रिय अलर्ट',hottest:'सबसे गर्म',humid:'सबसे नम',floor:'फ़र्श सेंसर',reed:'रीड स्विच',detected:'मिला',dry:'सूखा',open:'खुला',closed:'बंद',
+miniTrend:'पिछले 2 मिनट',openTrends:'रुझान खोलें',outside:'अभी बाहर',openWeather:'मौसम खोलें',latest:'ताज़ा अलर्ट',viewAll:'सभी देखें',
+legT:'तापमान °C',legH:'नमी %',legF:'पूर्वानुमान',tLimit:'तापमान सीमा',hLimit:'नमी सीमा',now:'अभी',scenTitle:'परिदृश्य आज़माएँ',scen:['सामान्य','लू','नमी में उछाल','पानी का रिसाव','दरवाज़ा खोलें','सेंसर ऑफ़लाइन'],running:'चल रहा है',modes:{normal:'सामान्य स्थिति',heat:'लू',humid:'नमी में उछाल',disc:'ज़ोन C सेंसर ऑफ़लाइन',leak:'पानी का रिसाव',door:'दरवाज़ा खुला'},zonesTitle:'ज़ोन',zones:['ज़ोन A, आगे','ज़ोन B, बीच','ज़ोन C, पीछे'],noSig:'सिग्नल नहीं',
+alertsTitle:'अलर्ट',alertsSub:'इस सत्र की हर चेतावनी और गंभीर घटना',fil:['सभी','सक्रिय','गंभीर','हल हुए'],cActive:'सक्रिय',cCrit:'गंभीर',cAck:'स्वीकार किए गए',cRes:'हल हुए',clearBtn:'हल हुए हटाएँ',ackAll:'सभी स्वीकार करें',ack:'स्वीकार करें',resolved:'हल हुआ',none:'कोई अलर्ट नहीं। सब सीमा के भीतर है।',noneF:'इस फ़िल्टर में कुछ नहीं।',aTemp:'तापमान',aHum:'नमी',aOff:'सेंसर ऑफ़लाइन',aLeak:'ज़ोन B के पास पानी का रिसाव मिला',aDoor:'गोदाम का दरवाज़ा खुला है',
+trendsTitle:'रुझान',trendsSub:'तापमान और नमी का इतिहास, साथ में छोटा पूर्वानुमान',range:'अवधि',ranges:['पिछले 2 मिनट','पिछले 5 मिनट','पिछले 10 मिनट'],view:'दृश्य',avgOpt:'गोदाम का औसत',
+fcTitle:'रुझान पूर्वानुमान',fcNext:'अगले 1 मिनट में अनुमान',fcNote:'पिछले 40 सेकंड का रेखीय रुझान, डेमो गति पर।',rising:'बढ़ रहा है',falling:'घट रहा है',steady:'स्थिर',fcOk:'स्थिर। अगले मिनट में सीमा पार होने की संभावना नहीं।',fcAlready:'{x} पहले से सीमा से ऊपर है।',fcCross:'{x} लगभग {s} सेकंड में {l} पार कर सकता है।',
+limTitle:'{s} के लिए सुरक्षित सीमाएँ',ovTitle:'कुल रुझान रिपोर्ट',ovSub:'{r}, {v} का सारांश',mRate:'बदलाव की दर',perMin:'प्रति मिनट',mStab:'स्थिरता स्कोर',mRisk:'जोखिम स्तर',riskLv:['कम जोखिम','मध्यम जोखिम','अधिक जोखिम'],mAbove:'सीमा से ऊपर समय',mn:'न्यूनतम',ag:'औसत',mx:'अधिकतम',tT:'तापमान',tH:'नमी',zoneTbl:'ज़ोन तुलना',colTrend:'रुझान',colRisk:'जोखिम',
+sumT:'तापमान {r}°C प्रति मिनट की दर से {d}, औसत {a}°C।',sumH:'नमी {r}% प्रति मिनट की दर से {d}, औसत {a}%।',sumA:'इस अवधि में {t} तक रीडिंग सीमा से ऊपर रहीं।',rec:['भंडारण की स्थिति स्थिर है। नियमित जाँच जारी रखें।','नमी पर ध्यान रखें और दरवाज़ा बंद रखें।','तुरंत कदम उठाएँ। प्रभावित ज़ोन जाँचें, बोरियाँ फ़र्श से ऊपर रखें और नमी देखें।'],recT:'सारांश और सुझाव',
+wTitle:'बाहर का मौसम',wSub:'गोदाम की जगह का लाइव पूर्वानुमान',city:'स्थान',wNow:'अभी',wTemp:'तापमान',wHum:'नमी',wWind:'हवा',wRain:'बारिश की संभावना',w24:'अगले 24 घंटे',w7:'7 दिन का पूर्वानुमान',wAdv:'भंडारण सलाह',adv:{rain:'आने वाले दिनों में बारिश की संभावना है। छत, नालियाँ और फ़र्श का रिसाव सेंसर जाँचें।',hum:'बाहर की हवा बहुत नम है। दरवाज़े बंद रखें और अंदर की नमी पर नज़र रखें।',hot:'आगे गर्म दिन हैं। ऊपर की बोरियों और छत के पास वाले ज़ोन पर ध्यान दें।',ok:'इस हफ़्ते भंडारण के लिए मौसम शांत है। नियमित जाँच जारी रखें।'},wLive:'Open-Meteo से लाइव डेटा, {t} पर अपडेट।',wSample:'यहाँ लाइव मौसम लोड नहीं हुआ, इसलिए नमूना डेटा दिखाया गया है। होस्ट की गई साइट पर यह लोड होगा।',wLoading:'लाइव मौसम लोड हो रहा है',wc:['साफ़','आंशिक बादल','बादल','कोहरा','बूंदाबांदी','बारिश','बौछारें','आंधी तूफ़ान','बर्फ़'],inside:'अभी गोदाम के अंदर',
+repTitle:'सत्र रिपोर्ट',reportsSub:'इस सत्र का सारांश डाउनलोड या प्रिंट करें',dlBtn:'CSV डाउनलोड',cpBtn:'CSV कॉपी करें',prBtn:'प्रिंट या PDF सेव',rZone:'ज़ोन',rMin:'न्यूनतम',rAvg:'औसत',rMax:'अधिकतम',rReadings:'दर्ज रीडिंग',rAlerts:'कुल अलर्ट',rAbove:'सीमा से ऊपर समय',rCrit:'गंभीर अलर्ट',gen:'बनाया गया',rTime:'समय',rLevel:'स्तर',rMsg:'अलर्ट',copied:'CSV कॉपी हो गया।',dlNote:'डाउनलोड शुरू हुआ। न हो तो CSV कॉपी करें का उपयोग करें।',prNote:'यहाँ प्रिंट न खुले तो होस्ट की गई साइट का उपयोग करें।',copyFail:'कॉपी रोकी गई। टेबल चुनकर कॉपी करें।'}};
+const LOC={en:'en-IN',kn:'kn-IN',hi:'hi-IN'};
+let lang='en';try{lang=localStorage.getItem('ss-lang')||'en'}catch(e){}
+if(!L[lang])lang='en';
+const t=k=>L[lang][k]??L.en[k];
+const fmt=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]);
+const mmss=s=>`${Math.floor(s/60)}m ${s%60}s`;
+
+/* ---------- simulation ---------- */
+const P=[[65,75],[60,70],[65,75],[65,72],[60,70],[50,60]],TW=30,TC=35;
+let seedI=0;try{seedI=+(localStorage.getItem('ss-seed')||0)}catch(e){}
+const Z=[0,1,2].map(i=>({i,t:26+i*.6,h:56+i*1.5,on:true,st:[]}));
+let mode='normal',leak=false,door=false,hist=[],alerts=[],aid=0,active={},log=[],above=0,filter=0,rngI=0,zv=-1;
 const r=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
-const sev=(t,h)=>{const[w,c]=P[$('seed').value];return t>=TC||h>=c?2:t>=TW||h>=w?1:0};
-function raise(key,lvl,msg){
- if(active[key]){const a=active[key];if(lvl>a.lvl){a.lvl=lvl;a.msg=msg;a.time=new Date()}return}
- active[key]={id:++id,key,lvl,msg,time:new Date(),ack:false};alerts.unshift(active[key]);
-}
-function resolve(key){const a=active[key];if(!a)return;a.res=true;delete active[key]}
-function tick(){
- const tgt={normal:[27,57],heat:[36,58],humid:[28,79]}[mode]||[27,57];
- Z.forEach((z,i)=>{
-  if(mode==='disc'&&i===2){z.on=false;return}z.on=true;
-  z.t=cl(z.t+(tgt[0]+i*.6-z.t)*.15+r(-.5,.5),18,42);
-  z.h=cl(z.h+(tgt[1]+i*1.5-z.h)*.15+r(-1.6,1.6),35,95);
- });
- const on=Z.filter(z=>z.on),at=on.reduce((s,z)=>s+z.t,0)/on.length,ah=on.reduce((s,z)=>s+z.h,0)/on.length;
- hist.push([at,ah]);if(hist.length>60)hist.shift();
+const lim=()=>P[seedI];
+const sevT=v=>v>=TC?2:v>=TW?1:0,sevH=v=>{const[w,c]=lim();return v>=c?2:v>=w?1:0};
+function raise(key,lvl,msg){if(active[key]){const a=active[key];if(lvl>a.lvl){a.lvl=lvl;a.time=new Date()}a.msg=msg;return}active[key]={id:++aid,key,lvl,msg,time:new Date(),ack:false};alerts.unshift(active[key])}
+function resolve(key){const a=active[key];if(!a)return;a.res=true;a.end=new Date();delete active[key]}
+const msgText=m=>m.k==='t'?`${t('zones')[m.z]} ${t('aTemp')} ${m.v}°C`:m.k==='h'?`${t('zones')[m.z]} ${t('aHum')} ${m.v}%`:m.k==='off'?`${t('zones')[m.z]} ${t('aOff')}`:t(m.k);
+
+function step(){
+ const tgt={normal:[27,57],heat:[36,58],humid:[28,79],disc:[27,57]}[mode];
+ Z.forEach(z=>{if(mode==='disc'&&z.i===2){z.on=false;return}z.on=true;
+  z.t=cl(z.t+(tgt[0]+z.i*.6-z.t)*.15+r(-.5,.5),18,42);z.h=cl(z.h+(tgt[1]+z.i*1.5-z.h)*.15+r(-1.6,1.6),35,95)});
+ const on=Z.filter(z=>z.on),at=on.reduce((s,z)=>s+z.t,0)/on.length,ah=on.reduce((s,z)=>s+z.h,0)/on.length,now=new Date();
+ let any=false;
  Z.forEach(z=>{
-  if(!z.on){raise('off'+z.n,1,`${z.n} sensor offline`);return}resolve('off'+z.n);
-  const lt=z.t>=TC?2:z.t>=TW?1:0,[w,c]=P[$('seed').value],lh=z.h>=c?2:z.h>=w?1:0;
-  lt?raise('t'+z.n,lt,`${z.n} temperature ${z.t.toFixed(1)}°C`):resolve('t'+z.n);
-  lh?raise('h'+z.n,lh,`${z.n} humidity ${z.h.toFixed(0)}%`):resolve('h'+z.n);
- });
- leak?raise('leak',2,'Water leak detected near Zone B'):resolve('leak');
- door?raise('door',1,'Warehouse door open'):resolve('door');
- render(at,ah);
+  if(!z.on){raise('off'+z.i,1,{k:'off',z:z.i});log.push([now,z.i,'','',leak,door]);return}resolve('off'+z.i);
+  z.st.push([z.t,z.h]);if(z.st.length>5000)z.st.shift();
+  log.push([now,z.i,z.t.toFixed(1),z.h.toFixed(0),leak,door]);if(log.length>15000)log.shift();
+  const lt=sevT(z.t),lh=sevH(z.h);if(lt||lh)any=true;
+  lt?raise('t'+z.i,lt,{k:'t',z:z.i,v:z.t.toFixed(1)}):resolve('t'+z.i);
+  lh?raise('h'+z.i,lh,{k:'h',z:z.i,v:z.h.toFixed(0)}):resolve('h'+z.i)});
+ if(any)above++;
+ leak?raise('leak',2,{k:'aLeak'}):resolve('leak');
+ door?raise('door',1,{k:'aDoor'}):resolve('door');
+ hist.push({ts:now,t:at,h:ah,z:Z.map(z=>z.on?[z.t,z.h]:null),ab:any});if(hist.length>300)hist.shift();
 }
-function render(at,ah){
- const ts=Z.filter(z=>z.on),hot=ts.reduce((a,b)=>b.t>a.t?b:a),wet=ts.reduce((a,b)=>b.h>a.h?b:a);
- const lv=Math.max(0,...Object.values(active).map(a=>a.lvl));
- const b=$('badge');b.className='badge'+(lv==2?' crit':lv==1?' warn':'');b.textContent=['Normal','Warning','Critical'][lv];
- const k=[['Average temperature',at.toFixed(1)+'°C',at>=TC?2:at>=TW?1:0,'Hottest: '+hot.n],['Average humidity',ah.toFixed(0)+'%',sev(0,ah),'Most humid: '+wet.n],['Water leak',leak?'Detected':'Dry',leak?2:0,'Floor sensor'],['Door',door?'Open':'Closed',door?1:0,'Reed switch'],['Devices online',`${ts.length}/3`,ts.length<3?1:0,'ESP32 node, Wi-Fi -58 dBm']];
- $('kpis').innerHTML=k.map(([n,v,s,sub])=>`<div class="k ${['','warn','crit'][s]}"><small>${n}</small><b>${v}</b><small>${sub}</small></div>`).join('');
- $('zones').innerHTML=Z.map(z=>{const s=z.on?sev(z.t,z.h):0;return `<div class="zone ${z.on?['','warn','crit'][s]:'off'}"><b>${z.n}</b>${z.on?`${z.t.toFixed(1)}°C · ${z.h.toFixed(0)}%`:'No signal'}</div>`}).join('');
- $('alerts').innerHTML=alerts.length?alerts.slice(0,30).map(a=>`<li class="${a.res?'ok':a.lvl==2?'crit':''} ${a.ack?'ack':''}"><i></i><span><b>${a.res?'Resolved':a.lvl==2?'Critical':'Warning'}</b> ${a.msg}<br><small class="sim">${a.time.toLocaleTimeString()}</small></span>${!a.res&&!a.ack?`<button data-a="${a.id}">Acknowledge</button>`:''}</li>`).join(''):'<li><span class="sim">No alerts. All conditions within limits.</span></li>';
- draw();
+const level=()=>Math.max(0,...Object.values(active).map(a=>a.lvl));
+function series(v,n){const s=hist.slice(-n);return s.map(d=>v<0?[d.t,d.h]:d.z[v]?d.z[v]:null)}
+function fit(arr,j,n=20){const s=arr.slice(-n).map((d,i)=>[i,d?d[j]:null]).filter(d=>d[1]!=null);const k=s.length;if(k<2)return{m:0,last:s[0]?.[1]??0};let sx=0,sy=0,sxy=0,sxx=0;s.forEach(([x,y])=>{sx+=x;sy+=y;sxy+=x*y;sxx+=x*x});const m=(k*sxy-sx*sy)/(k*sxx-sx*sx||1),b=(sy-m*sx)/k;return{m,last:b+m*s.at(-1)[0]}}
+
+/* ---------- chart ---------- */
+let gid=0;const anim=new Set();
+function chart(svg,o){
+ const W=svg.clientWidth||600,H=svg.clientHeight||300,p=38,N=o.N;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const x=i=>p+i*(W-2*p)/Math.max(1,N-1),Y=(rg)=>v=>H-p-(cl(v,rg[0],rg[1])-rg[0])/(rg[1]-rg[0])*(H-2*p),yL=Y(o.L),yR=o.R?Y(o.R):yL;
+ let s='<defs>';const ids=o.series.map(se=>{const id='g'+(++gid);s+=`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${se.c}" stop-opacity=".28"/><stop offset="1" stop-color="${se.c}" stop-opacity="0"/></linearGradient>`;return id});s+='</defs>';
+ for(let k=0;k<=4;k++){const yy=p+k*(H-2*p)/4;s+=`<line x1="${p}" x2="${W-p}" y1="${yy}" y2="${yy}" stroke="var(--line)"/>`}
+ if(o.split!=null){const xs=x(o.split);s+=`<rect x="${xs}" y="${p-12}" width="${W-p-xs}" height="${H-2*p+12}" fill="var(--gold)" opacity=".1" rx="6"/><line x1="${xs}" x2="${xs}" y1="${p-12}" y2="${H-p}" stroke="var(--soft)" opacity=".5"/><text x="${xs+6}" y="${p}" font-size="12" fill="var(--soft)">${esc(t('legF'))}</text><text x="${xs-6}" y="${p}" font-size="12" text-anchor="end" fill="var(--soft)">${esc(t('now'))}</text>`}
+ o.Lt.forEach(v=>s+=`<text x="2" y="${yL(v)+4}" font-size="12" fill="${o.Lc}">${v}${o.Lu}</text>`);
+ if(o.R)o.Rt.forEach(v=>s+=`<text x="${W-2}" y="${yR(v)+4}" font-size="12" text-anchor="end" fill="${o.Rc}">${v}${o.Ru}</text>`);
+ (o.lims||[]).forEach(l=>{const yy=(l.ax==='R'?yR:yL)(l.v);s+=`<line x1="${p}" x2="${W-p}" y1="${yy}" y2="${yy}" stroke="${l.c}" stroke-dasharray="5 5" opacity=".6"/><text x="${p+6}" y="${yy+(l.below?16:-6)}" font-size="12" fill="var(--soft)">${esc(l.lab)}</text>`});
+ (o.xl||[]).forEach(([i,lab])=>s+=`<text x="${x(i)}" y="${H-12}" font-size="12" text-anchor="middle" fill="var(--soft)">${esc(lab)}</text>`);
+ o.series.forEach((se,si)=>{const yf=se.ax==='R'?yR:yL;let d='',first=null,lastx=0;se.d.forEach((v,i)=>{if(v==null)return;const X=x(i+(se.o||0)).toFixed(1),Yv=yf(v).toFixed(1);d+=(first==null?'M':'L')+X+' '+Yv;if(first==null)first=X;lastx=X});if(!d)return;
+  if(se.area)s+=`<path d="${d}L${lastx} ${H-p}L${first} ${H-p}Z" fill="url(#${ids[si]})"/>`;
+  s+=`<path class="${se.dash?'':'ln'}"${se.dash?'':' pathLength="1"'} d="${d}" fill="none" stroke="${se.c}" stroke-width="${se.w||3}" stroke-linejoin="round" stroke-linecap="round"${se.dash?' stroke-dasharray="7 6"':''}/>`;
+  if(se.dot){const lv=se.d.at(-1);if(lv!=null)s+=`<circle cx="${x(se.d.length-1+(se.o||0))}" cy="${yf(lv)}" r="5" fill="${se.c}" stroke="var(--card)" stroke-width="2"/>`}});
+ svg.innerHTML=s;
+ if(anim.has(svg))svg.querySelectorAll('path.ln').forEach(p=>p.style.animation='none');anim.add(svg);
 }
-function draw(){
- const s=$('chart'),W=s.clientWidth||600,H=s.clientHeight||300,p=32;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
- const x=i=>p+i*(W-2*p)/59,yT=v=>H-p-(v-24)/(38-24)*(H-2*p),yH=v=>H-p-(v-45)/(85-45)*(H-2*p);
- const [w]=P[$('seed').value];
- const line=(f,j)=>hist.map((d,i)=>`${i?'L':'M'}${x(i+60-hist.length).toFixed(1)} ${f(d[j]).toFixed(1)}`).join('');
- s.innerHTML=[24,31,38].map(v=>`<text x="0" y="${yT(v)+4}" font-size="12" fill="var(--crit)">${v}°</text>`).join('')+[45,65,85].map(v=>`<text x="${W}" y="${yH(v)+4}" font-size="12" text-anchor="end" fill="#2f8fd6">${v}%</text>`).join('')+`<line x1="${p}" x2="${W-p}" y1="${yT(TW)}" y2="${yT(TW)}" stroke="var(--crit)" stroke-dasharray="4 5" opacity=".5"/><text x="${p}" y="${yT(TW)-6}" font-size="13" fill="var(--soft)">Temp limit ${TW}°C</text><line x1="${p}" x2="${W-p}" y1="${yH(w)}" y2="${yH(w)}" stroke="#2f8fd6" stroke-dasharray="4 5" opacity=".5"/><text x="${W-p}" y="${yH(w)-6}" font-size="13" text-anchor="end" fill="var(--soft)">Humidity limit ${w}%</text><path d="${line(yT,0)}" fill="none" stroke="var(--crit)" stroke-width="3"/><path d="${line(yH,1)}" fill="none" stroke="#2f8fd6" stroke-width="3"/>`;
+function trendChart(svg,arr,withFc){
+ const n=arr.length,N=withFc?n+Math.round(n/2):n,[w]=lim();
+ const o={N,L:[22,40],R:[40,95],Lt:[22,31,40],Rt:[40,65,90],Lc:'var(--crit)',Rc:'var(--blue)',Lu:'°',Ru:'%',
+  lims:[{v:TW,ax:'L',c:'var(--crit)',lab:`${t('tLimit')} ${TW}°C`,below:true},{v:w,ax:'R',c:'var(--blue)',lab:`${t('hLimit')} ${w}%`}],
+  series:[{d:arr.map(d=>d?d[0]:null),c:'#d6332a',area:true},{d:arr.map(d=>d?d[1]:null),c:'#2f8fd6',ax:'R',area:true,dot:true}]};
+ o.series[0].dot=true;
+ if(withFc){const fT=fit(arr,0),fH=fit(arr,1),k=N-n;o.split=n-1;
+  o.series.push({d:[fT.last,fT.last+fT.m*k],o:n-1,c:'#d6332a',dash:true},{d:[fH.last,fH.last+fH.m*k],o:n-1,c:'#2f8fd6',ax:'R',dash:true});
+  o.series[2].d=Array.from({length:k+1},(_,i)=>fT.last+fT.m*i);o.series[3].d=Array.from({length:k+1},(_,i)=>fH.last+fH.m*i)}
+ chart(svg,o);
 }
-const S=[['normal','Normal'],['heat','Heat wave'],['humid','Humidity spike'],['leak','Water leak'],['door','Open door'],['disc','Sensor offline']];
-$('scen').innerHTML=S.map(([k,n])=>`<button data-s="${k}">${n}</button>`).join('');
-$('scen').addEventListener('click',e=>{const k=e.target.dataset.s;if(!k)return;
- if(k==='leak')leak=!leak;else if(k==='door')door=!door;else{mode=k;if(k==='normal'){leak=false;door=false}}
- $('mode').textContent='Running: '+({normal:'normal conditions',heat:'heat wave',humid:'humidity spike',disc:'Zone C sensor offline'}[mode])+(leak?', leak':'')+(door?', door open':'');tick()});
-$('alerts').addEventListener('click',e=>{const a=alerts.find(x=>x.id==e.target.dataset.a);if(a){a.ack=true;tick()}});
-$('clear').addEventListener('click',()=>{alerts=alerts.filter(a=>!a.res);tick()});
-$('seed').addEventListener('change',tick);
-for(let i=0;i<60;i++)tick();
-alerts=[];active={};tick();
+
+/* ---------- weather ---------- */
+const CITIES=[['Bengaluru',12.97,77.59],['Mysuru',12.30,76.64],['Hubballi',15.36,75.12],['Belagavi',15.85,74.50],['Kalaburagi',17.33,76.83],['Mangaluru',12.91,74.86],['Davanagere',14.46,75.92],['Hyderabad',17.39,78.49],['Pune',18.52,73.86],['Delhi',28.61,77.21]];
+let cityI=0;try{cityI=+(localStorage.getItem('ss-city')||0)}catch(e){}
+let W=null,wLive=false,wTime=null;
+const wcI=c=>c===0?0:c<=2?1:c===3?2:c<=48?3:c<=57?4:c<=67?5:c<=77?8:c<=82?6:7;
+function wIcon(c,s=48){const k=wcI(c);const sun=`<circle class="sun" cx="24" cy="20" r="10" fill="#f6c443"/>`,cl=(f='#dfe6ee')=>`<path d="M14 38a8 8 0 0 1 1-16 11 11 0 0 1 21 3 7 7 0 0 1-1 13z" fill="${f}"/>`,rain=`<g stroke="#5aa9ff" stroke-width="3" stroke-linecap="round"><path d="M18 42l-2 5M26 42l-2 5M34 42l-2 5"/></g>`,bolt=`<path d="M26 38l-6 9h5l-3 7 9-11h-5l3-5z" fill="#f6c443"/>`;
+ const g=[sun,sun+cl(),cl(),cl('#c9d1da')+`<g stroke="#c9d1da" stroke-width="3"><path d="M10 44h28M14 49h22"/></g>`,cl()+rain,cl('#b9c4d0')+rain,sun+cl()+rain,cl('#8e9aa8')+bolt,cl()][k];
+ return `<svg width="${s}" height="${s}" viewBox="0 0 48 56" aria-hidden="true">${g}</svg>`}
+function sampleWeather(){const n=new Date();n.setMinutes(0,0,0);const T=[],H=[],R=[],tm=[];for(let i=0;i<168;i++){const d=new Date(n.getTime()+i*3600e3),hr=d.getHours(),day=Math.floor(i/24);T.push(+(23+6*Math.sin((hr-9)/24*2*Math.PI)+(day%3)*.6).toFixed(1));H.push(Math.round(72-18*Math.sin((hr-9)/24*2*Math.PI)+(day==3||day==4?10:0)));R.push(day==3||day==4?60+((hr*7)%25):10+((hr*3)%15));tm.push(d.toISOString())}
+ const daily={time:[],weather_code:[],temperature_2m_max:[],temperature_2m_min:[],precipitation_probability_max:[]};for(let d=0;d<7;d++){const s=T.slice(d*24,d*24+24);const dt=new Date(n);dt.setDate(dt.getDate()+d);daily.time.push(dt.toLocaleDateString('en-CA'));daily.weather_code.push([1,2,3,61,80,2,0][d]);daily.temperature_2m_max.push(Math.max(...s));daily.temperature_2m_min.push(Math.min(...s));daily.precipitation_probability_max.push(Math.max(...R.slice(d*24,d*24+24)))}
+ return{current:{temperature_2m:T[0],relative_humidity_2m:H[0],wind_speed_10m:9,weather_code:2},hourly:{time:tm,temperature_2m:T,relative_humidity_2m:H,precipitation_probability:R},daily}}
+async function loadWeather(){
+ W=null;$('wState').className='msg';$('wState').textContent=t('wLoading');
+ const [,la,lo]=CITIES[cityI];
+ const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&hourly=temperature_2m,relative_humidity_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=auto`;
+ try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);const res=await fetch(u,{signal:ctl.signal});clearTimeout(tm);if(!res.ok)throw 0;W=await res.json();if(!W.hourly||!W.daily)throw 0;wLive=true}catch(e){W=sampleWeather();wLive=false}
+ wTime=new Date();rWeather();rDashWeather();rHome();rTicker();
+}
+function wHourIdx(){const h=W.hourly.time,now=Date.now();let i=h.findIndex(s=>new Date(s).getTime()>now-3600e3);return i<0?0:i}
+function rWeather(){
+ if(!W)return;
+ $('wState').className='msg'+(wLive?'':' warn');$('wState').textContent=wLive?fmt(t('wLive'),{t:wTime.toLocaleTimeString(LOC[lang],{hour:'2-digit',minute:'2-digit'})}):t('wSample');
+ const c=W.current,i0=wHourIdx(),rain=W.hourly.precipitation_probability[i0]??0;
+ $('wNow').innerHTML=`<div class="row sp"><div><small>${esc(t('wNow'))} · ${esc(CITIES[cityI][0])}</small><div class="big">${Math.round(c.temperature_2m)}°C</div><b>${esc(t('wc')[wcI(c.weather_code)])}</b></div>${wIcon(c.weather_code,110)}</div>
+ <div class="row" style="margin-top:18px;gap:24px"><div><small>${esc(t('wHum'))}</small><div style="font:700 24px var(--h)">${Math.round(c.relative_humidity_2m)}%</div></div><div><small>${esc(t('wWind'))}</small><div style="font:700 24px var(--h)">${Math.round(c.wind_speed_10m)} km/h</div></div><div><small>${esc(t('wRain'))}</small><div style="font:700 24px var(--h)">${rain}%</div></div></div>`;
+ const d=W.daily,rainy=d.precipitation_probability_max.some(v=>v>=50),hot=d.temperature_2m_max.some(v=>v>=33),hum=c.relative_humidity_2m>=80;
+ const adv=[rainy&&'rain',hum&&'hum',hot&&'hot'].filter(Boolean);if(!adv.length)adv.push('ok');
+ $('wAdv').innerHTML=adv.map(k=>`<p class="msg ${k==='ok'?'':'warn'}" style="margin:8px 0 0">${esc(t('adv')[k])}</p>`).join('');
+ if(hist.length){const h=hist.at(-1);$('wIn').textContent=`${h.t.toFixed(1)}°C · ${h.h.toFixed(0)}%`}
+ const T=W.hourly.temperature_2m.slice(i0,i0+25),H=W.hourly.relative_humidity_2m.slice(i0,i0+25),R=W.hourly.precipitation_probability.slice(i0,i0+25),tm=W.hourly.time.slice(i0,i0+25);
+ const lo=Math.floor(Math.min(...T))-2,hi=Math.ceil(Math.max(...T))+2;
+ chart($('wChart'),{N:T.length,L:[lo,hi],R:[0,100],Lt:[lo,Math.round((lo+hi)/2),hi],Rt:[0,50,100],Lc:'var(--crit)',Rc:'var(--blue)',Lu:'°',Ru:'%',
+  xl:[0,6,12,18,24].filter(i=>i<tm.length).map(i=>[i,new Date(tm[i]).toLocaleTimeString(LOC[lang],{hour:'numeric'})]),
+  series:[{d:R,c:'#7a8fa6',ax:'R',w:2},{d:T,c:'#d6332a',area:true},{d:H,c:'#2f8fd6',ax:'R',area:true}]});
+ $('days').innerHTML=d.time.map((dt,i)=>`<div class="day"><b>${esc(new Date(dt+'T12:00').toLocaleDateString(LOC[lang],{weekday:'short',day:'numeric'}))}</b>${wIcon(d.weather_code[i],44)}<span class="t">${Math.round(d.temperature_2m_max[i])}°</span> <span class="sim">${Math.round(d.temperature_2m_min[i])}°</span><div class="sim"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0C3 4 0 6 0 8.5a5 5 0 0 0 10 0C10 6 7 4 5 0z" fill="#2f8fd6"/></svg> ${d.precipitation_probability_max[i]??0}%</div></div>`).join('');
+}
+function rDashWeather(){if(!W){$('wmini').innerHTML=`<span class="sim">${esc(t('wLoading'))}</span>`;return}const c=W.current;$('wmini').innerHTML=`${wIcon(c.weather_code,64)}<div><b>${Math.round(c.temperature_2m)}°C</b><div class="sim">${esc(t('wc')[wcI(c.weather_code)])} · ${Math.round(c.relative_humidity_2m)}% · ${esc(CITIES[cityI][0])}</div></div>`}
+
+/* ---------- renders ---------- */
+function rStatic(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ $('tabs').innerHTML=PAGES.map((p,i)=>`<a href="#${p}" data-p="${p}">${ico(p,16)}${esc(t('nav')[i])}${p==='alerts'?'<em id="navCount"></em>':''}</a>`).join('');
+ $('flinks').innerHTML=PAGES.map((p,i)=>`<a href="#${p}">${esc(t('nav')[i])}</a>`).join('');
+ $('notices').innerHTML=t('noticeList').map(n=>`<li>${esc(n)}</li>`).join('');
+ $('fnotes').innerHTML=t('noticeList').slice(0,3).map(n=>`<p>${esc(n)}</p>`).join('');
+ $('lastUpd').textContent=new Date().toLocaleDateString(LOC[lang],{day:'numeric',month:'long',year:'numeric'});
+ const col=Array(6).fill('#0b3a6e');
+ $('pcards').innerHTML=t('cards').map(([h,d],i)=>`<a class="card pc" href="#${PAGES[i+1]}"><div class="ic" style="background:${col[i]}">${ico(PAGES[i+1],24,'#fff')}</div><div><h3>${esc(h)}</h3><p>${esc(d)}</p><span>${esc(t('open'))} »</span></div></a>`).join('');
+ $('risk').innerHTML=t('risks').map((n,i)=>`<div><span>${esc(n)}</span><i style="width:${[92,78,55,40,35][i]}%"></i></div>`).join('');
+ $('feat').innerHTML=t('feats').map(([h,p])=>`<div><h4>${esc(h)}</h4><p>${esc(p)}</p></div>`).join('');
+ $('flow').innerHTML=t('flow').map(([b,p])=>`<div class="card"><b>${esc(b)}</b>${esc(p)}</div>`).join('');
+ $('seed').innerHTML=t('seeds').map((n,i)=>`<option value="${i}"${i==seedI?' selected':''}>${esc(n)}</option>`).join('');
+ $('scen').innerHTML=['normal','heat','humid','leak','door','disc'].map((k,i)=>`<button data-s="${k}">${esc(t('scen')[i])}</button>`).join('');
+ $('fil').innerHTML=t('fil').map((n,i)=>`<button data-f="${i}" class="${i==filter?'on':''}">${esc(n)}</button>`).join('');
+ $('rng').innerHTML=t('ranges').map((n,i)=>`<option value="${i}"${i==rngI?' selected':''}>${esc(n)}</option>`).join('');
+ $('zv').innerHTML=[[-1,t('avgOpt')],...t('zones').map((n,i)=>[i,n])].map(([v,n])=>`<option value="${v}"${v==zv?' selected':''}>${esc(n)}</option>`).join('');
+ $('city').innerHTML=CITIES.map(([n],i)=>`<option value="${i}"${i==cityI?' selected':''}>${esc(n)}</option>`).join('');
+ $('rth').innerHTML=[t('rZone'),`${t('rMin')} °C`,`${t('rAvg')} °C`,`${t('rMax')} °C`,`${t('rMin')} %`,`${t('rAvg')} %`,`${t('rMax')} %`].map(x=>`<th>${esc(x)}</th>`).join('');
+ $('rah').innerHTML=[t('rTime'),t('rLevel'),t('rMsg')].map(x=>`<th>${esc(x)}</th>`).join('');
+ $('ovTh').innerHTML=[t('rZone'),`${t('ag')} °C`,`${t('ag')} %`,`${t('mx')} %`,t('colTrend'),t('colRisk')].map(x=>`<th>${esc(x)}</th>`).join('');
+ setTab();
+}
+const alItem=a=>`<li class="${a.res?'ok':a.lvl==2?'crit':''} ${a.ack?'ack':''}"><i></i><span><b>${esc(a.res?t('resolved'):t('status')[a.lvl])}</b> ${esc(msgText(a.msg))}<br><small class="sim">${a.time.toLocaleTimeString(LOC[lang])}</small></span>${!a.res&&!a.ack?`<button data-a="${a.id}">${esc(t('ack'))}</button>`:''}</li>`;
+
+function rHome(){
+ if(!hist.length)return;const h=hist.at(-1),lv=level(),act=Object.keys(active).length;
+ $('heroT').textContent=Math.round(h.t)+'°';$('heroS').textContent=['OK','WARN','ALERT'][lv];$('heroS').setAttribute('fill',['#7fe0a3','#f5c46c','#ff8a80'][lv]);
+ $('nowCard').innerHTML=`<span class="badge ${['','warn','crit'][lv]}"><i></i>${esc(t('status')[lv])}</span><div class="nowg"><div class="st"><small>${esc(t('kTemp'))}</small><b>${h.t.toFixed(1)}°C</b></div><div class="st"><small>${esc(t('kHum'))}</small><b>${h.h.toFixed(0)}%</b></div><div class="st"><small>${esc(t('kAct'))}</small><b>${act}</b></div><div class="st"><small>${esc(t('outside'))}</small><b>${W?Math.round(W.current.temperature_2m)+'°C':'-'}</b></div></div>`;
+}
+function rTicker(){
+ if(!hist.length)return;const lv=level(),hs=$('hstat');hs.className='badge'+(lv==2?' crit':lv==1?' warn':'');hs.lastChild.textContent=t('status')[lv];
+ const act=Object.values(active).sort((x,y)=>y.lvl-x.lvl).map(a=>`${t('status')[a.lvl]}: ${msgText(a.msg)}`);
+ const w=W?`${t('outside')} (${CITIES[cityI][0]}): ${Math.round(W.current.temperature_2m)}°C, ${Math.round(W.current.relative_humidity_2m)}%`:'';
+ const txt=[...(act.length?act:[t('allNormal')]),w,...t('noticeList')].filter(Boolean).join('     |     ');
+ const el=$('ticker');if(el.textContent!==txt)el.textContent=txt;
+}
+function rDash(){
+ const ts=Z.filter(z=>z.on),h=hist.at(-1),at=h.t,ah=h.h,hot=ts.reduce((a,b)=>b.t>a.t?b:a),wet=ts.reduce((a,b)=>b.h>a.h?b:a),lv=level();
+ const b=$('badge');b.className='badge'+(lv==2?' crit':lv==1?' warn':'');b.lastChild.textContent=t('status')[lv];
+ const k=[[t('kTemp'),at.toFixed(1)+'°C',sevT(at),t('hottest')+': '+t('zones')[hot.i]],[t('kHum'),ah.toFixed(0)+'%',sevH(ah),t('humid')+': '+t('zones')[wet.i]],[t('kLeak'),leak?t('detected'):t('dry'),leak?2:0,t('floor')],[t('kDoor'),door?t('open'):t('closed'),door?1:0,t('reed')],[t('kDev'),`${ts.length}/3`,ts.length<3?1:0,'ESP32 · Wi-Fi -58 dBm']];
+ $('kpis').innerHTML=k.map(([n,v,s,sub])=>`<div class="card k ${['','warn','crit'][s]}" style="animation:none"><small>${esc(n)}</small><b>${esc(v)}</b><small>${esc(sub)}</small></div>`).join('');
+ $('zones').innerHTML=Z.map(z=>{const s=z.on?Math.max(sevT(z.t),sevH(z.h)):0;return `<div class="zone ${z.on?['','warn','crit'][s]:'off'}"><b>${esc(t('zones')[z.i])}</b>${z.on?`<span class="v">${z.t.toFixed(1)}°C</span> · <span class="v">${z.h.toFixed(0)}%</span><div class="bar"><i style="width:${z.h}%"></i></div>`:esc(t('noSig'))}</div>`}).join('');
+ $('alMini').innerHTML=alerts.length?alerts.slice(0,4).map(alItem).join(''):`<li><span class="sim">${esc(t('none'))}</span></li>`;
+ const act=[mode,...(leak?['leak']:[]),...(door?['door']:[])];
+ $('mode').textContent=t('running')+': '+act.map(m=>t('modes')[m]).join(', ');
+ document.querySelectorAll('#scen button').forEach(x=>x.classList.toggle('on',act.includes(x.dataset.s)&&!(x.dataset.s==='normal'&&(leak||door))));
+ trendChart($('miniChart'),series(-1,60),false);rDashWeather();rLims();
+}
+function rLims(){const[w,c]=lim(),h=`<h4>${esc(fmt(t('limTitle'),{s:t('seeds')[seedI]}))}</h4>`+[[t('tT'),`${TW}°C`,`${TC}°C`],[t('tH'),`${w}%`,`${c}%`]].map(([n,a,b])=>`<div class="lr"><span>${esc(n)}</span><span class="chip warn">${esc(t('status')[1])} ${a}</span><span class="chip crit">${esc(t('status')[2])} ${b}</span></div>`).join('');['lims1','lims2'].forEach(i=>$(i).innerHTML=h)}
+function rAlerts(){
+ const c=[alerts.filter(a=>!a.res).length,alerts.filter(a=>a.lvl==2).length,alerts.filter(a=>a.ack).length,alerts.filter(a=>a.res).length];
+ const col=['var(--warn)','var(--crit)','var(--blue)','var(--leaf)'];
+ $('aStats').innerHTML=[t('cActive'),t('cCrit'),t('cAck'),t('cRes')].map((n,i)=>`<div class="card k" style="animation:none;border-color:${col[i]}"><small>${esc(n)}</small><b style="color:${col[i]}">${c[i]}</b></div>`).join('');
+ const f=[a=>true,a=>!a.res,a=>a.lvl==2,a=>a.res][filter],list=alerts.filter(f);
+ $('alFull').innerHTML=!alerts.length?`<li><span class="sim">${esc(t('none'))}</span></li>`:list.length?list.slice(0,80).map(alItem).join(''):`<li><span class="sim">${esc(t('noneF'))}</span></li>`;
+}
+function rTrends(){
+ const n=[60,150,300][rngI],arr=series(zv,n),[w]=lim();
+ trendChart($('bigChart'),arr,true);rLims();
+ const fT=fit(arr,0),fH=fit(arr,1),pT=fT.last+fT.m*30,pH=fH.last+fH.m*30;
+ const dir=m=>Math.abs(m)<.02?t('steady'):m>0?'↑ '+t('rising'):'↓ '+t('falling');
+ $('fcT').textContent=pT.toFixed(1)+'°C';$('fcTs').textContent=dir(fT.m);$('fcH').textContent=Math.round(cl(pH,0,100))+'%';$('fcHs').textContent=dir(fH.m*.3);
+ const msgs=[];const chk=(cur,m,l,name,u)=>{if(cur>=l)msgs.push(fmt(t('fcAlready'),{x:name}));else if(m>0){const k=(l-cur)/m;if(k<=30)msgs.push(fmt(t('fcCross'),{x:name,l:l+u,s:Math.max(2,Math.round(k*2))}))}};
+ chk(fT.last,fT.m,TW,t('tT'),'°C');chk(fH.last,fH.m,w,t('tH'),'%');
+ const fm=$('fcMsg');fm.className='msg'+(msgs.length?' warn':'');fm.textContent=msgs.length?msgs.join(' '):t('fcOk');
+ // overall report
+ const v=arr.filter(Boolean),T=v.map(d=>d[0]),H=v.map(d=>d[1]),av=a=>a.reduce((x,y)=>x+y,0)/(a.length||1),sd=a=>{const m=av(a);return Math.sqrt(av(a.map(x=>(x-m)**2)))};
+ const all=fit(arr,0,arr.length),allH=fit(arr,1,arr.length),rT=all.m*30,rH=allH.m*30;
+ const hs=hist.slice(-n),ab=hs.filter(d=>d.ab).length*2;
+ const stab=Math.round(cl(100-sd(T)*12-sd(H)*3,0,100));
+ const risk=Math.max(level(),ab/(hs.length*2||1)>.3?2:ab>0?1:0,msgs.length?1:0);
+ $('ovSub').textContent=fmt(t('ovSub'),{r:t('ranges')[rngI],v:zv<0?t('avgOpt'):t('zones')[zv]});
+ const rc=$('ovRisk');rc.className='chip '+['','warn','crit'][risk];rc.textContent=t('riskLv')[risk];
+ const sg=x=>(x>=0?'+':'')+x.toFixed(2);
+ $('ovStats').innerHTML=[[t('tT'),`${Math.min(...T).toFixed(1)} / ${av(T).toFixed(1)} / ${Math.max(...T).toFixed(1)}°C`,`${t('mn')} / ${t('ag')} / ${t('mx')}`],[t('tH'),`${Math.min(...H).toFixed(0)} / ${av(H).toFixed(0)} / ${Math.max(...H).toFixed(0)}%`,`${t('mn')} / ${t('ag')} / ${t('mx')}`],[t('mRate'),`${sg(rT)}° · ${sg(rH)}%`,t('perMin')],[t('mStab'),`${stab}/100`,`${t('mAbove')}: ${mmss(ab)}`]]
+  .map(([a,b,c])=>`<div class="st"><small>${esc(a)}</small><b style="font-size:24px">${esc(b)}</b><small>${esc(c)}</small></div>`).join('');
+ $('ovTb').innerHTML=Z.map(z=>{const s=hs.map(d=>d.z[z.i]).filter(Boolean);if(!s.length)return `<tr><td>${esc(t('zones')[z.i])}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>${esc(t('noSig'))}</td></tr>`;
+  const zt=av(s.map(d=>d[0])),zh=av(s.map(d=>d[1])),zm=Math.max(...s.map(d=>d[1])),f=fit(hs.map(d=>d.z[z.i]),1,s.length),rk=Math.max(sevT(zt),sevH(zm));
+  return `<tr><td>${esc(t('zones')[z.i])}</td><td>${zt.toFixed(1)}</td><td>${zh.toFixed(0)}</td><td>${zm.toFixed(0)}</td><td>${Math.abs(f.m)<.05?'→':f.m>0?'↑':'↓'}</td><td><span class="chip ${['','warn','crit'][rk]}">${esc(t('riskLv')[rk])}</span></td></tr>`}).join('');
+ $('ovBars').innerHTML=Z.map(z=>{const k=hs.filter(d=>{const q=d.z[z.i];return q&&(sevT(q[0])||sevH(q[1]))}).length,pct=Math.round(k/(hs.length||1)*100);return `<div class="zb"><span>${esc(t('zones')[z.i])}</span><div class="tr"><i style="width:${pct}%;background:${pct>30?'var(--crit)':'var(--warn)'}"></i></div><span>${pct}%</span></div>`}).join('');
+ const d=m=>Math.abs(m*30)<.2?t('steady'):m>0?t('rising'):t('falling');
+ $('ovSum').innerHTML=[fmt(t('sumT'),{d:d(all.m),r:Math.abs(rT).toFixed(2),a:av(T).toFixed(1)}),fmt(t('sumH'),{d:d(allH.m),r:Math.abs(rH).toFixed(2),a:av(H).toFixed(0)}),fmt(t('sumA'),{t:mmss(ab)})].map(s=>`<p style="margin:.4em 0">${esc(s)}</p>`).join('')+`<p class="msg ${['','warn','crit'][risk]}">${esc(t('rec')[risk])}</p>`;
+}
+function rReports(){
+ const crit=alerts.filter(a=>a.lvl==2).length,secs=above*2;
+ $('rmeta').textContent=`${t('gen')}: ${new Date().toLocaleString(LOC[lang])} · ${t('seedType')}: ${t('seeds')[seedI]}`;
+ $('rstats').innerHTML=[[t('rReadings'),log.length],[t('rAlerts'),alerts.length],[t('rCrit'),crit],[t('rAbove'),mmss(secs)]].map(([n,v])=>`<div class="st"><small>${esc(n)}</small><b>${esc(v)}</b></div>`).join('');
+ $('rtb').innerHTML=Z.map(z=>{const s=z.st;if(!s.length)return `<tr><td>${esc(t('zones')[z.i])}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`;const T=s.map(d=>d[0]),H=s.map(d=>d[1]),av=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  return `<tr><td>${esc(t('zones')[z.i])}</td><td>${Math.min(...T).toFixed(1)}</td><td>${av(T).toFixed(1)}</td><td>${Math.max(...T).toFixed(1)}</td><td>${Math.min(...H).toFixed(0)}</td><td>${av(H).toFixed(0)}</td><td>${Math.max(...H).toFixed(0)}</td></tr>`}).join('');
+ $('rab').innerHTML=alerts.length?alerts.slice(0,50).map(a=>`<tr><td>${esc(a.time.toLocaleTimeString(LOC[lang]))}</td><td><span class="chip ${a.res?'':['','warn','crit'][a.lvl]}">${esc(a.res?t('resolved'):t('status')[a.lvl])}</span></td><td>${esc(msgText(a.msg))}</td></tr>`).join(''):`<tr><td colspan="3">${esc(t('none'))}</td></tr>`;
+}
+function csv(){const rows=[['time','zone','temperature_c','humidity_pct','leak','door_open']];log.forEach(([d,z,tt,h,lk,dr])=>rows.push([d.toLocaleString('en-IN').replace(/,/g,''),L.en.zones[z].replace(',',''),tt,h,lk?1:0,dr?1:0]));return rows.map(r=>r.join(',')).join('\n')}
+
+let page='home';
+function setTab(){document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.p===page));const c=Object.keys(active).length,nc=$('navCount');if(nc)nc.textContent=c||''}
+function route(){const h=location.hash.slice(1);page=PAGES.includes(h)?h:'home';document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+page));anim.clear();setTab();window.scrollTo(0,0);renderPage();rTicker();const cb=$('crumb');cb.style.display=page==='home'?'none':'';cb.innerHTML=`<a href="#home">${esc(t('nav')[0])}</a> › ${esc(t('nav')[PAGES.indexOf(page)])}`;if(page==='weather')rWeather()}
+function renderPage(){if(!hist.length)return;setTab();({home:rHome,dashboard:rDash,alerts:rAlerts,trends:rTrends,weather:()=>{if(hist.length&&W){const h=hist.at(-1);$('wIn').textContent=`${h.t.toFixed(1)}°C · ${h.h.toFixed(0)}%`}},reports:rReports,hardware:()=>{}})[page]()}
+function tick(){step();renderPage();rTicker()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s){const k=b.dataset.s;if(k==='leak')leak=!leak;else if(k==='door')door=!door;else{mode=k;if(k==='normal'){leak=false;door=false}}tick()}
+ else if(b.dataset.a){const a=alerts.find(x=>x.id==b.dataset.a);if(a){a.ack=true;renderPage()}}
+ else if(b.dataset.f!=null){filter=+b.dataset.f;document.querySelectorAll('#fil button').forEach(x=>x.classList.toggle('on',x===b));rAlerts()}});
+$('clear').addEventListener('click',()=>{alerts=alerts.filter(a=>!a.res);rAlerts()});
+$('ackAll').addEventListener('click',()=>{alerts.forEach(a=>{if(!a.res)a.ack=true});rAlerts()});
+$('seed').addEventListener('change',e=>{seedI=+e.target.value;try{localStorage.setItem('ss-seed',seedI)}catch(x){}tick()});
+$('rng').addEventListener('change',e=>{rngI=+e.target.value;anim.clear();rTrends()});
+$('zv').addEventListener('change',e=>{zv=+e.target.value;anim.clear();rTrends()});
+$('city').addEventListener('change',e=>{cityI=+e.target.value;try{localStorage.setItem('ss-city',cityI)}catch(x){}loadWeather()});
+$('lang').value=lang;
+$('lang').addEventListener('change',e=>{lang=e.target.value;try{localStorage.setItem('ss-lang',lang)}catch(x){}rStatic();renderPage();rDashWeather();rTicker();route();if(page==='weather')rWeather()});
+$('dl').addEventListener('click',()=>{try{const u=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download=`seedsafe-report-${new Date().toLocaleDateString('en-CA')}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(x){}$('rmsg').textContent=t('dlNote')});
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(csv());$('rmsg').textContent=t('copied')}catch(x){$('rmsg').textContent=t('copyFail')}});
+$('pr').addEventListener('click',()=>{$('rmsg').textContent=t('prNote');try{window.print()}catch(x){}});
+$('parts').innerHTML=['ESP32 DevKit V1 controller','SHT31 temperature and humidity sensors','DS18B20 probes inside seed sacks','Water leak sensor','Door reed switch','ILI9341 TFT display','Active buzzer','FRAM and DS3231 RTC for offline logging','12V supply with buck converter'].map(x=>`<li>${x}</li>`).join('');
+addEventListener('hashchange',route);
+document.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>{document.body.style.zoom=b.dataset.z;try{localStorage.setItem('ss-zoom',b.dataset.z)}catch(x){}}));
+try{const z=localStorage.getItem('ss-zoom');if(z)document.body.style.zoom=z}catch(x){}
+
+/* ---------- start ---------- */
+for(let i=0;i<150;i++)step();
+alerts=[];active={};log=[];Z.forEach(z=>z.st=[]);above=0;step();
+rStatic();route();loadWeather();
 setInterval(tick,2000);
-const ro=new ResizeObserver(draw);ro.observe($('chart'));
+setInterval(loadWeather,15*60*1000);
+const ro=new ResizeObserver(()=>{renderPage();if(page==='weather')rWeather()});['miniChart','bigChart','wChart'].forEach(i=>ro.observe($(i)));
 }
 </script>
 </body>
